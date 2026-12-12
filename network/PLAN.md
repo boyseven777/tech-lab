@@ -41,7 +41,7 @@ status: approved — build in progress (hand over only when the whole catalog is
 | `ceos-clos3` | 2 spine, 4 leaf (MLAG + ESI pair), 2 border, FRR WAN, nftables FW, 6 hosts | 14 GB |
 | `ceos-clos5` | 2 super-spine + 3 pods × (2 spine + 4 leaf), scale drill | 30 GB |
 | `ceos-dci` | 2 sites × (spine, 2 leaf, 2 BGW), 2 WAN, strongSwan | 18 GB |
-| `ceos-rail` | ✅ | ✅ (ECMP entropy 8/8 uplinks) | ✅ all steps (start, solution, 4 faults, pause/resume) | ✅ |
+| `ceos-rail` | 2 SU × 8 rail leaves + 8 spine, 16 GPU-servers × 8 NICs | 40 GB |
 | `ceos-dragonfly` | 3 groups × 3 routers | 14 GB |
 | `cvx-clos3` | 2 spine, 4 leaf (MLAG + EVPN-MH), border | 28 GB |
 | `cvx-clos5` | 2 super-spine + 2 pods × (2 spine + 3 leaf) | 48 GB |
