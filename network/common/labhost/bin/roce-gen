@@ -1,0 +1,30 @@
+#!/usr/bin/env python3
+"""roce-gen — emit RoCEv2-shaped UDP/4791 packets with a chosen DSCP so switch
+QoS classification (DSCP 26 -> TC3 no-drop, CNP DSCP 48 -> TC6) can be checked in
+counters and with tcpdump. Not real RDMA: payload is a fake BTH header + padding.
+
+usage: roce-gen <dst-ip> [--dscp 26] [--count 1000] [--size 1024] [--sport-range 49152-49200] [--cnp]
+  --cnp          send CNP-like packets (BTH opcode 0x81, DSCP 48 unless --dscp given)
+  --sport-range  vary UDP source port per packet (ECMP entropy, like real RoCEv2 QPs)
+"""
+import argparse, random, sys
+from scapy.all import IP, UDP, Raw, send  # type: ignore
+
+p = argparse.ArgumentParser()
+p.add_argument("dst")
+p.add_argument("--dscp", type=int)
+p.add_argument("--count", type=int, default=1000)
+p.add_argument("--size", type=int, default=1024)
+p.add_argument("--sport-range", default="49152-49152")
+p.add_argument("--cnp", action="store_true")
+a = p.parse_args()
+
+dscp = a.dscp if a.dscp is not None else (48 if a.cnp else 26)
+lo, hi = (int(x) for x in a.sport_range.split("-"))
+opcode = 0x81 if a.cnp else 0x0A  # CNP : RC RDMA WRITE ONLY
+bth = bytes([opcode, 0, 0xFF, 0xFF, 0, 0, 0, 1, 0x80, 0, 0, 1])
+pad = b"\x00" * max(0, a.size - len(bth))
+pkts = [IP(dst=a.dst, tos=dscp << 2) / UDP(sport=random.randint(lo, hi), dport=4791) / Raw(bth + pad)
+        for _ in range(a.count)]
+send(pkts, verbose=False)
+print(f"sent {a.count} x {a.size}B UDP/4791 to {a.dst} dscp={dscp} sport={lo}-{hi}{' (CNP)' if a.cnp else ''}")

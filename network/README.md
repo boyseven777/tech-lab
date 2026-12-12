@@ -71,12 +71,15 @@ Domains: `topology · underlay · overlay · redundancy · security · dci · qo
 | `/lab-fault [<id>\|random] [--reveal]` | Inject a break-fix fault / reveal it |
 | `/lab-up --list` | Catalog with RAM, node counts, and which domains each lab covers |
 
-Without Claude (or from Gemini), the same thing via the CLI inside the distro:
+Without Claude (or from Gemini), the same thing via the CLI. Inside the distro (`wsl -d Containerlab`) it is on PATH as `lab`; from Windows Git Bash use the wrapper `network/bin/wlab` (handles path conversion):
 ```bash
-wsl -d Containerlab -- ~/tech-lab/network/bin/lab list
-wsl -d Containerlab -- ~/tech-lab/network/bin/lab up ceos-clos3 --start
-wsl -d Containerlab -- ~/tech-lab/network/bin/lab status
-wsl -d Containerlab -- ~/tech-lab/network/bin/lab pause
+lab list                       # inside the distro
+lab up ceos-clos3 --start
+lab console leaf1              # interactive device CLI (needs a real terminal)
+lab exec leaf1 "show mlag"     # one-off command, any vendor
+lab check all
+lab pause
+network/bin/wlab status        # same CLI from Windows / Claude Code
 ```
 
 ## 6. Pause / resume — what is kept where
@@ -85,6 +88,7 @@ wsl -d Containerlab -- ~/tech-lab/network/bin/lab pause
 | Skill map, levels, misconceptions, last lab/task | `notes/progress/fabric-tutor.md` | ✅ |
 | Your device configs at pause time | `notes/progress/work/<lab>/<node>.cfg` | ✅ (text only) |
 | Lab runtime dir (`clab-<lab>/`, generated certs, inventory) | `~/clab-runs/<lab>/` in the `Containerlab` distro — never edit | ❌ |
+| Keepalive (hidden `wsl.exe` holding the distro open while a lab runs) | `~/clab-runs/.keepalive.pid` | ❌ |
 | Images | `~/clab-images/` in the distro; canonical copies on the NAS | ❌ |
 
 Resume = `/fabric-tutor` (or `/lab-up <lab>`): it redeploys and pushes your saved configs back onto the nodes.

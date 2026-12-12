@@ -1,0 +1,44 @@
+# Feature-probe topology: two nodes per NOS, back-to-back, to measure RAM per node
+# and test which features each NOS accepts / implements. Results -> network/curriculum.md
+name: probe
+mgmt:
+  network: mgmt-probe
+  ipv4-subnet: 172.20.250.0/24
+topology:
+  nodes:
+    ceos1: { kind: arista_ceos, image: "ceos:4.37.0F", mgmt-ipv4: 172.20.250.11 }
+    ceos2: { kind: arista_ceos, image: "ceos:4.37.0F", mgmt-ipv4: 172.20.250.12 }
+    n9k1:
+      kind: cisco_n9kv
+      image: "vrnetlab/cisco_n9kv:9300-lite-10.6.4.M"
+      mgmt-ipv4: 172.20.250.21
+      env: { QEMU_MEMORY: "8192" }
+    n9k2:
+      kind: cisco_n9kv
+      image: "vrnetlab/cisco_n9kv:9300-lite-10.6.4.M"
+      mgmt-ipv4: 172.20.250.22
+      env: { QEMU_MEMORY: "6144" }
+    cvx1:
+      kind: nvidia_cumulusvx
+      image: "vrnetlab/nvidia_cumulus-vx:5.12.1"
+      mgmt-ipv4: 172.20.250.31
+    cvx2:
+      kind: nvidia_cumulusvx
+      image: "vrnetlab/nvidia_cumulus-vx:5.12.1"
+      mgmt-ipv4: 172.20.250.32
+      env: { QEMU_MEMORY: "3072" }
+    h1: { kind: linux, image: "labhost:latest", mgmt-ipv4: 172.20.250.41 }
+    h2: { kind: linux, image: "labhost:latest", mgmt-ipv4: 172.20.250.42 }
+  links:
+    - endpoints: ["ceos1:eth1", "ceos2:eth1"]
+    - endpoints: ["ceos1:eth2", "ceos2:eth2"]
+    - endpoints: ["n9k1:eth1", "n9k2:eth1"]
+    - endpoints: ["n9k1:eth2", "n9k2:eth2"]
+    - endpoints: ["cvx1:swp1", "cvx2:swp1"]
+    - endpoints: ["cvx1:swp2", "cvx2:swp2"]
+    - endpoints: ["ceos1:eth3", "n9k1:eth3"]
+    - endpoints: ["n9k2:eth3", "cvx1:swp3"]
+    - endpoints: ["cvx2:swp3", "ceos2:eth3"]
+    - endpoints: ["h1:eth1", "ceos1:eth4"]
+    - endpoints: ["h1:eth2", "ceos2:eth4"]
+    - endpoints: ["h2:eth1", "cvx1:swp4"]

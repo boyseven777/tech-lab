@@ -1,0 +1,7 @@
+#!/bin/sh
+# Held open by a hidden Windows-side `wsl.exe -d Containerlab --exec <this>` so WSL does not
+# idle-stop the distro (and Docker with every lab container) when no terminal is attached.
+# Started by `lab up`, stopped by `lab pause` (network/bin/lab). Verified 2026-12-12 on WSL 3.0.5.
+mkdir -p "$HOME/clab-runs"
+echo $$ > "$HOME/clab-runs/.keepalive.pid"
+exec sleep infinity

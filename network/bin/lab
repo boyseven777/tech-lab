@@ -1,0 +1,177 @@
+#!/usr/bin/env bash
+# lab — spin leaf-spine labs up/down for the fabric tutor. Runs in the WSL `Containerlab` distro.
+#   lab list
+#   lab up <lab> [--start|--resume|--solution] [--with telemetry,automation,ztp]
+#   lab pause [--discard]          save configs -> notes/progress/work/<lab>/, destroy
+#   lab status
+#   lab exec <node> <command...>   operational command on any node (any vendor)
+#   lab console <node>             interactive CLI/shell on a node (needs a real terminal)
+#   lab check <task|all>           run <lab>/checks/<task>.sh against the live lab
+#   lab fault <id|random|list>     inject a hidden break-fix fault
+#   lab fault --reveal             show (and revert) the injected fault
+#   lab attach <addon>             attach an add-on to the running lab
+set -euo pipefail
+NET_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
+# shellcheck source=../common/lib.sh
+source "$NET_DIR/common/lib.sh"
+mkdir -p "$RUNS_DIR"
+
+labs() { for f in "$NET_DIR"/*/lab.env; do [[ -f $f ]] && basename "$(dirname "$f")"; done; }
+load_env() { [[ -f $NET_DIR/$1/lab.env ]] || die "unknown lab '$1' (try: lab list)"; set -a; source "$NET_DIR/$1/lab.env"; set +a; }
+
+cmd_list() {
+  printf '%-16s %-9s %6s  %s\n' LAB VENDOR RAM DESCRIPTION
+  for l in $(labs); do ( load_env "$l"; saved=""; [[ -d $WORK_DIR/$l ]] && saved=" [saved work]"
+    printf '%-16s %-9s %5sG  %s%s\n' "$l" "$VENDOR" "$RAM_GB" "$DESC" "$saved" ); done
+  printf '\nadd-ons: %s\n' "$(ls "$NET_DIR/common/addons" 2>/dev/null | tr '\n' ' ')"
+}
+
+images_of() { grep -hE '^\s*image:' "$NET_DIR/$1/topo.clab.yml" | awk '{print $2}' | tr -d '"' | sort -u; }
+
+preflight() {
+  local l=$1 a; a=$(active_lab || true)
+  if [[ -n $a ]]; then info "lab '$a' is running — run 'lab pause' first"; exit 3; fi
+  local avail; avail=$(free -g | awk '/^Mem:/{print $7}')
+  (( avail >= RAM_GB + 4 )) || die "need ~$((RAM_GB+4)) GB free, have ${avail} GB"
+  local missing=0
+  for i in $(images_of "$l"); do docker image inspect "$i" >/dev/null 2>&1 || { info "missing image $i"; missing=1; }; done
+  (( missing == 0 )) || die "build/import the missing images first (docs/images.md)"
+}
+
+cmd_up() {
+  local l=${1:-}; [[ -n $l ]] || die "usage: lab up <lab> [--start|--resume|--solution] [--with a,b]"; shift
+  local mode="" with=""
+  while (($#)); do case $1 in
+    --start|--resume|--solution) mode=${1#--} ;;
+    --with) with=$2; shift ;;
+    *) die "unknown option $1" ;; esac; shift; done
+  load_env "$l"
+  [[ -n $mode ]] || { [[ -d $WORK_DIR/$l ]] && mode=resume || mode=start; }
+  [[ $mode != resume || -d $WORK_DIR/$l ]] || die "no saved work for $l (use --start)"
+  preflight "$l"
+
+  local run="$RUNS_DIR/$l"
+  rsync -a --delete --exclude 'clab-*' --exclude TUTOR.md --exclude 'configs/solution' \
+        "$NET_DIR/$l/" "$run/"
+  mkdir -p "$run/cfg"; rm -f "$run/cfg/"*
+  cp "$NET_DIR/$l/configs/start/"* "$run/cfg/" 2>/dev/null || true
+  case $mode in
+    solution) cp "$NET_DIR/$l/configs/solution/"* "$run/cfg/" ;;
+    resume)   cp "$WORK_DIR/$l/"* "$run/cfg/" ;;
+  esac
+  # cEOS LoadConfig crashes (Sysdb abort loop) on a non-UTF-8 startup-config, e.g. a cp1252 dash
+  for f in "$run/cfg/"*; do
+    [[ -f $f ]] || continue
+    iconv -f utf-8 -t utf-8 "$f" >/dev/null 2>&1 || die "$(basename "$f") is not valid UTF-8 — fix it before deploying"
+  done
+  info "deploying $l ($mode, ~${RAM_GB} GB) ..."
+  echo "$l" >"$ACTIVE_FILE"
+  keepalive_start
+  ( cd "$run" && containerlab deploy -t topo.clab.yml --reconfigure ) >"$run/deploy.log" 2>&1 \
+    || { rm -f "$ACTIVE_FILE"; keepalive_stop; tail -30 "$run/deploy.log"; die "deploy failed (log: $run/deploy.log)"; }
+
+  info "waiting for nodes to be ready (VM nodes take 3-8 min) ..."
+  local deadline=$((SECONDS + ${READY_TIMEOUT:-900})) pending
+  while :; do
+    pending=""
+    for n in $(lab_nodes "$l"); do node_ready "$n" || pending+="$n "; done
+    [[ -z $pending ]] && break
+    (( SECONDS < deadline )) || die "timed out waiting for: $pending"
+    sleep 10
+  done
+  # cEOS-lab routes RFC 5549 (unnumbered) traffic through its fwd0 device, MTU 1500 by default:
+  # raise it so VXLAN/jumbo frames survive unnumbered links (harmless on numbered fabrics)
+  for n in $(lab_nodes "$l"); do
+    [[ $(node_kind "$n") == arista_ceos ]] && docker exec "$(cname "$n" "$l")" ip link set fwd0 mtu 9214 2>/dev/null || true
+  done
+  if [[ -x $run/post-up.sh ]]; then ( cd "$run" && LAB=$l ./post-up.sh ); fi
+  if [[ -n $with ]]; then for a in ${with//,/ }; do cmd_attach "$a"; done; fi
+  cmd_status
+}
+
+cmd_pause() {
+  local l; l=$(active_lab) || die "no lab running"; local discard=${1:-}
+  if [[ $discard != --discard ]]; then
+    mkdir -p "$WORK_DIR/$l"
+    for n in $(lab_nodes "$l"); do
+      local ext=cfg; [[ $(node_kind "$n") == nvidia_cumulusvx ]] && ext=yaml
+      if export_config "$n" >"$WORK_DIR/$l/$n.$ext.tmp" 2>/dev/null; then mv "$WORK_DIR/$l/$n.$ext.tmp" "$WORK_DIR/$l/$n.$ext"
+      else rm -f "$WORK_DIR/$l/$n.$ext.tmp"; fi
+    done
+    info "saved configs -> notes/progress/work/$l/"
+  fi
+  for a in $(docker ps --filter "label=lab-addon-of=$l" --format '{{.Label "containerlab"}}' | sort -u); do
+    containerlab destroy --name "$a" --cleanup >/dev/null 2>&1 || true; done
+  ( cd "$RUNS_DIR/$l" && containerlab destroy -t topo.clab.yml --cleanup ) >/dev/null 2>&1
+  rm -f "$ACTIVE_FILE" "$FAULT_FILE"
+  keepalive_stop
+  info "lab $l destroyed"
+}
+
+cmd_status() {
+  local l; l=$(active_lab || true)
+  if [[ -z $l ]]; then echo "no lab running"; else
+    echo "active lab: $l"; ( cd "$RUNS_DIR/$l" && containerlab inspect -t topo.clab.yml 2>/dev/null ); fi
+  free -g | awk '/^Mem:/{printf "RAM: %s GB used / %s GB total, %s GB available\n",$3,$2,$7}'
+}
+
+cmd_exec() { local n=${1:?node}; shift; active_lab >/dev/null || die "no lab running"; cli "$n" "$*"; }
+
+cmd_console() { # interactive session on a node (run from a real terminal: wsl -d Containerlab, then `lab console leaf1`)
+  local n=${1:?node} c; active_lab >/dev/null || die "no lab running"; c=$(cname "$n")
+  case "$(node_kind "$n")" in
+    arista_ceos)      exec docker exec -it "$c" Cli -p 15 ;;
+    cisco_n9kv)       exec sshpass -p "$N9KV_PASS" ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null "$N9KV_USER@$c" ;;
+    nvidia_cumulusvx) exec sshpass -p "$CVX_PASS" ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null "$CVX_USER@$c" ;;
+    *)                exec docker exec -it "$c" bash ;;
+  esac
+}
+
+cmd_check() {
+  local l t=${1:-all}; l=$(active_lab) || die "no lab running"
+  local dir="$NET_DIR/$l/checks" list rc=0
+  if [[ $t == all ]]; then list=$(ls "$dir"/*.sh); else list="$dir/$t.sh"; fi
+  for f in $list; do [[ -f $f ]] || die "no check '$t' (have: $(ls "$dir" | sed 's/\.sh$//' | tr '\n' ' '))"
+    echo "== $(basename "$f" .sh): $(sed -n 's/^# desc: //p' "$f")"
+    ( LAB=$l; source "$NET_DIR/common/lib.sh"; source "$f"; summary ) || rc=1; done
+  return $rc
+}
+
+cmd_fault() {
+  local l; l=$(active_lab) || die "no lab running"; local dir="$NET_DIR/$l/faults" id=${1:-random}
+  case $id in
+    list) ls "$dir" | sed 's/\.sh$//'; return ;;
+    --reveal)
+      [[ -f $FAULT_FILE ]] || die "no fault injected"; id=$(cat "$FAULT_FILE")
+      echo "fault: $id — $(sed -n 's/^# reveal: //p' "$dir/$id.sh")"
+      ( LAB=$l; source "$NET_DIR/common/lib.sh"; source "$dir/$id.sh"; revert ) && info "reverted"
+      rm -f "$FAULT_FILE"; return ;;
+    random) id=$(ls "$dir" | sed 's/\.sh$//' | shuf -n1) ;;
+  esac
+  [[ -f $dir/$id.sh ]] || die "no fault '$id'"
+  [[ ! -f $FAULT_FILE ]] || die "a fault is already active — reveal it first"
+  ( LAB=$l; source "$NET_DIR/common/lib.sh"; source "$dir/$id.sh"; apply ) >/dev/null
+  echo "$id" >"$FAULT_FILE"
+  echo "fault injected. Symptom: $(sed -n 's/^# symptom: //p' "$dir/$id.sh")"
+}
+
+cmd_attach() {
+  local a=${1:?addon} l; l=$(active_lab) || die "no lab running"
+  local d="$NET_DIR/common/addons/$a"; [[ -d $d ]] || die "unknown add-on '$a'"
+  local run="$RUNS_DIR/addon-$a"; rsync -a --delete "$d/" "$run/"
+  ( cd "$run" && LAB=$l NET_DIR=$NET_DIR ./attach.sh ) || die "attach $a failed"
+}
+
+case ${1:-} in
+  list) shift; cmd_list "$@" ;;
+  up) shift; cmd_up "$@" ;;
+  resume) shift; cmd_up "${1:?lab}" --resume ;;
+  pause) shift; cmd_pause "$@" ;;
+  status) shift; cmd_status ;;
+  exec) shift; cmd_exec "$@" ;;
+  console) shift; cmd_console "$@" ;;
+  check) shift; cmd_check "$@" ;;
+  fault) shift; cmd_fault "$@" ;;
+  attach) shift; cmd_attach "$@" ;;
+  *) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+esac

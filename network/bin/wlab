@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# wlab — run network/bin/lab inside the WSL `Containerlab` distro from Windows (Git Bash / Claude Code).
+#   network/bin/wlab up ceos-clos3      == lab up ceos-clos3 (inside the distro)
+# Inside the distro itself just call `lab` (symlinked to ~/.local/bin/lab).
+set -euo pipefail
+export MSYS_NO_PATHCONV=1          # keep Git Bash from rewriting /mnt/... arguments
+distro=${LAB_DISTRO:-Containerlab}
+here=$(cd "$(dirname "$0")" && (pwd -W 2>/dev/null || pwd))
+lab=$(wsl.exe -d "$distro" --exec wslpath -a "$here/lab" | tr -d '\r')
+exec wsl.exe -d "$distro" --exec "$lab" "$@"
