@@ -83,7 +83,7 @@ status: approved — build in progress (hand over only when the whole catalog is
 | `cvx-clos3` | ✅ | ✅ 31/31 | ✅ all steps (start, solution, 4 faults, pause/resume) | ✅ |
 | `ceos-rail` | ✅ | ✅ (ECMP entropy 8/8 uplinks) | ✅ all steps (start, solution, 4 faults, pause/resume) | ✅ |
 | `ceos-dragonfly` | ✅ | ✅ 17/17 | ✅ all steps (start, solution, 3 faults, pause/resume) | ✅ |
-| `cvx-ai-pod` | ✅ | ✅ 29/29 | re-verify running (check 05 now covers every compute switch) | — |
+| `cvx-ai-pod` | ✅ | ✅ 29/29 | ✅ all steps (start, solution, 4 faults, pause/resume) | ✅ |
 | `n9k-clos` | ✅ gen (configs untested on a live N9Kv) | needs ~55 GB: deploy after the verify queue finishes | — | — |
 | `cvx-clos5`, `n9k-multisite`, `mv-interop`, `mv-dci` | — | — | — | — |
 | add-on `telemetry` | attach.sh + dashboard written, images pulled | untested | — | — |

@@ -1,6 +1,6 @@
 # Handoff: leaf-spine lab catalog build (in progress)
 
-Last updated: 2026-12-12 21:05 HKT, by Claude Opus 5.5 (session `f4a54457`).
+Last updated: 2026-12-12 21:40 HKT, by Claude Opus 5.5 (session `f4a54457`).
 
 This file is for any agent picking up the build. Read these first: `../AGENTS.md`, [PLAN.md](PLAN.md) (decisions, catalog, live build-status table, to-dos), [LAB-QUIRKS.md](LAB-QUIRKS.md) (every workaround) and [README.md](README.md) (how the tutor and the `lab` CLI work).
 
@@ -31,9 +31,8 @@ This file is for any agent picking up the build. Read these first: `../AGENTS.md
 
 | Lab | State | Next action |
 |---|---|---|
-| `ceos-clos3`, `ceos-dci`, `ceos-rail`, `ceos-dragonfly`, `cvx-clos3`, `ceos-clos5` | ✅ verified (6 of 12) | Committed (last: `61f8fd7`) |
-| `cvx-ai-pod` | The PMTU fix worked (mtu-ss3 recovers). `roce-off-s1r3` then broke no check: its earlier failure was only the stale PMTU, and check 05 sampled 7 switches without s1r3. Check 05 now covers all 16 compute switches | Re-verify running (started 21:00; about 30 min) |
-| `n9k-clos` | Generator and configs only; never deployed; RAM_GB=55 | Deploy after the chain ends (one lab at a time) |
+| `ceos-clos3`, `ceos-dci`, `ceos-rail`, `ceos-dragonfly`, `cvx-clos3`, `ceos-clos5`, `cvx-ai-pod` | ✅ verified (7 of 12) | Committed (last: `61f8fd7`) |
+| `n9k-clos` | Generator and configs only; first live deploy in progress (21:40) | Debug configs, then write checks, faults, README and TUTOR, then verify |
 | `n9k-multisite`, `cvx-clos5`, `mv-interop`, `mv-dci` | Not started | Build from the PLAN.md catalog |
 | Add-ons `telemetry`, `automation` | Written; `cmd_attach` fixed; untested | `lab attach <addon>` on a running lab |
 | Add-on `ztp` | Not started | — |
@@ -71,4 +70,4 @@ What to do next: commit every lab whose verify shows all PASS, together with the
 
 ## Uncommitted work on this machine
 
-Unverified labs are deliberately not committed. They exist only in this working tree on `win11-workstation`: `cvx-ai-pod/`, `n9k-clos/`, `common/addons/`. An agent on another machine won't see them.
+Unverified labs are deliberately not committed. They exist only in this working tree on `win11-workstation`: `n9k-clos/`, `common/addons/`. An agent on another machine won't see them.
