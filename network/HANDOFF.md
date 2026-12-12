@@ -1,6 +1,6 @@
 # Handoff: leaf-spine lab catalog build (in progress)
 
-Last updated: 2026-12-12 18:00 HKT, by Claude Opus 5.5 (session `f4a54457`).
+Last updated: 2026-12-12 18:30 HKT, by Claude Opus 5.5 (session `f4a54457`).
 
 This file is for any agent picking up the build. Read these first: `../AGENTS.md`, [PLAN.md](PLAN.md) (decisions, catalog, live build-status table, to-dos), [LAB-QUIRKS.md](LAB-QUIRKS.md) (every workaround) and [README.md](README.md) (how the tutor and the `lab` CLI work).
 
@@ -35,7 +35,7 @@ This file is for any agent picking up the build. Read these first: `../AGENTS.md
 | `ceos-dci` | ✅ all steps (start 79 s, solution 126 s, 4 faults, pause/resume) | Committed together with this file |
 | `ceos-clos5` | ⚠️ was: 3 faults broke no check. Checks and faults are now fixed (see below) | Re-verify |
 | `cvx-clos3` | ❌ "solution converges" failed with 0/N on every SSH check. **Root cause found and fixed** (quirk C11) | Re-verify |
-| `ceos-rail` | Queued in background run `bapsep3df` after cvx-clos3 (about 30–40 min) | Read `/tmp/verify-ceos-rail.out`. If the run died, re-run verify |
+| `ceos-rail` | ✅ all steps (start 261 s, solution 325 s, 4 faults, pause/resume 327 s) | Committed |
 | `ceos-dragonfly` | Dev checks 17/17, never verified | Run verify |
 | `cvx-ai-pod` | Dev checks 29/29, never verified. Its solution YAMLs had the same C11 bug (fixed) | Run verify |
 | `n9k-clos` | Generator and configs only (`tools/gen.py`); never deployed; RAM_GB=55 | Deploy, debug, then write checks, faults, README and TUTOR |
@@ -56,7 +56,7 @@ Next: `verify-lab.sh ceos-clos5`. If `ipv6-off-p2l3` still breaks nothing, repla
 
 ## Detached verify chain (running unattended)
 
-`common/verify-chain.sh` was started with `setsid nohup` inside the distro. It waits for the current queue (cvx-clos3, then ceos-rail) to finish, then verifies **cvx-clos3 → ceos-clos5 → ceos-dragonfly → cvx-ai-pod**. The run doesn't depend on any Claude session.
+`common/verify-chain.sh` was started with `setsid nohup` inside the distro. It started at 18:28 HKT (after the first queue ended) and verifies **cvx-clos3 → ceos-clos5 → ceos-dragonfly → cvx-ai-pod**. The run doesn't depend on any Claude session.
 
 | Item | Where |
 |---|---|
@@ -85,4 +85,4 @@ What to do next: commit every lab whose verify shows all PASS, together with the
 
 ## Uncommitted work on this machine
 
-Unverified labs are deliberately not committed. They exist only in this working tree on `win11-workstation`: `ceos-clos5/`, `ceos-rail/`, `ceos-dragonfly/`, `cvx-clos3/`, `cvx-ai-pod/`, `n9k-clos/`, `common/addons/` and `common/cvx-build-solution.sh`. An agent on another machine won't see them.
+Unverified labs are deliberately not committed. They exist only in this working tree on `win11-workstation`: `ceos-clos5/`, `ceos-dragonfly/`, `cvx-clos3/`, `cvx-ai-pod/`, `n9k-clos/`, `common/addons/` and `common/cvx-build-solution.sh`. An agent on another machine won't see them.
