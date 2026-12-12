@@ -64,6 +64,16 @@ cmd_up() {
     [[ -f $f ]] || continue
     iconv -f utf-8 -t utf-8 "$f" >/dev/null 2>&1 || die "$(basename "$f") is not valid UTF-8 — fix it before deploying"
   done
+  # N9Kv: vrnetlab types the startup config into the serial console line by line; that can stall,
+  # and the launcher later crashes and takes the VM down (LAB-QUIRKS N5). Keep the console part tiny
+  # (hostname + boot variable) and push the full config over SSH once the VM is healthy.
+  local n9k=() n
+  for n in $(grep -oP '^\s+\K[\w-]+(?=:\s*\{\s*kind:\s*cisco_n9kv)' "$run/topo.clab.yml"); do
+    [[ -f $run/cfg/$n.cfg ]] || continue
+    mv "$run/cfg/$n.cfg" "$run/cfg/$n.full"
+    grep -E '^(hostname|boot nxos) ' "$run/cfg/$n.full" >"$run/cfg/$n.cfg"
+    n9k+=("$n")
+  done
   info "deploying $l ($mode, ~${RAM_GB} GB) ..."
   echo "$l" >"$ACTIVE_FILE"
   keepalive_start
@@ -93,6 +103,18 @@ cmd_up() {
   for n in $(lab_nodes "$l"); do
     [[ $(node_kind "$n") == arista_ceos ]] && docker exec "$(cname "$n" "$l")" ip link set fwd0 mtu 9214 2>/dev/null || true
   done
+  local g=() p
+  if (( ${#n9k[@]} )); then
+    info "pushing full N9Kv configs over SSH: ${n9k[*]} ..."
+    for n in "${n9k[@]}"; do n9k_push_full "$run" "$n" & g+=($!); done
+    for p in "${g[@]}"; do wait "$p" || info "WARNING: full config push failed on a N9Kv node (log: $run/push-<node>.log)"; done
+    g=()
+  fi
+  # N9Kv: make sure a reload boots NX-OS instead of stopping at "loader >" (LAB-QUIRKS N6)
+  for n in $(lab_nodes "$l"); do
+    [[ $(node_kind "$n") == cisco_n9kv ]] && { n9k_boot_guard "$n" & g+=($!); }
+  done
+  for p in "${g[@]}"; do wait "$p" || info "WARNING: boot-variable guard failed on a N9Kv node (see above)"; done
   if [[ -x $run/post-up.sh ]]; then ( cd "$run" && LAB=$l ./post-up.sh ); fi
   if [[ -n $with ]]; then for a in ${with//,/ }; do cmd_attach "$a"; done; fi
   cmd_status

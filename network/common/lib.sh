@@ -49,8 +49,10 @@ lab_nodes() { # all node names of the active lab
 
 _ssh() { # user pass host cmd...
   local u=$1 p=$2 h=$3; shift 3
-  sshpass -p "$p" ssh -q -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
-    -o ConnectTimeout=10 "$u@$h" "$@"
+  # vrnetlab's qemu accepts TCP/22 even while the VM is still booting, so ConnectTimeout alone can
+  # leave ssh waiting forever: add keepalives and a hard cap (LAB-QUIRKS L6)
+  timeout "${SSH_TIMEOUT:-300}" sshpass -p "$p" ssh -q -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+    -o ConnectTimeout=10 -o ServerAliveInterval=10 -o ServerAliveCountMax=3 "$u@$h" "$@"
 }
 
 # cli <node> "<show command>"  — run an operational command on any node kind
@@ -132,3 +134,25 @@ ping_fail() { expect_not "$1" "$2" "ping -c2 -W1 $3" " 0% packet loss"; }
 # ping_ok <desc> <host-node> <dst> [extra ping args]
 ping_ok() { expect "$1" "$2" "ping -c3 -W1 ${4:-} $3" " 0% packet loss"; }
 summary() { echo "  ---- $PASS passed, $FAIL failed"; [[ $FAIL -eq 0 ]]; }
+
+# n9k_boot_guard <node> - a reloaded N9Kv with no saved boot variable stops at "loader >" (LAB-QUIRKS N6).
+# Set "boot nxos" to the image on its own bootflash and save, unless the next-reload variable is already set.
+n9k_boot_guard() {
+  local n=$1 img
+  cli "$n" "show boot" 2>/dev/null | sed -n '/on next reload/,$p' | grep -q "NXOS variable = bootflash:" && return 0
+  img=$(cli "$n" "dir bootflash:" 2>/dev/null | grep -o 'nxos[^ ]*\.bin' | head -1)
+  [[ -n $img ]] || { echo "lab: $n: no nxos image on bootflash - cannot set boot variable" >&2; return 1; }
+  printf 'boot nxos bootflash:/%s\n' "$img" | cfg "$n" >/dev/null 2>&1
+  cli "$n" "copy running-config startup-config" >/dev/null 2>&1
+  cli "$n" "show boot" 2>/dev/null | sed -n '/on next reload/,$p' | grep -q "NXOS variable = bootflash:/$img" ||
+    { echo "lab: $n: boot variable still not set" >&2; return 1; }
+}
+
+# n9k_push_full <run-dir> <node> - push <node>.full over SSH (lab up keeps only hostname + boot on the
+# serial console, LAB-QUIRKS N5), then save it. The device's output goes to <run-dir>/push-<node>.log.
+n9k_push_full() {
+  local run=$1 n=$2
+  grep -v -E '^(hostname|username|version|!)' "$run/cfg/$n.full" |
+    SSH_TIMEOUT=900 cfg "$n" >"$run/push-$n.log" 2>&1 || return 1
+  SSH_TIMEOUT=120 cli "$n" "copy running-config startup-config" >>"$run/push-$n.log" 2>&1
+}

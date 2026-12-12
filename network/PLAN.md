@@ -84,7 +84,7 @@ status: approved — build in progress (hand over only when the whole catalog is
 | `ceos-rail` | ✅ | ✅ (ECMP entropy 8/8 uplinks) | ✅ all steps (start, solution, 4 faults, pause/resume) | ✅ |
 | `ceos-dragonfly` | ✅ | ✅ 17/17 | ✅ all steps (start, solution, 3 faults, pause/resume) | ✅ |
 | `cvx-ai-pod` | ✅ | ✅ 29/29 | ✅ all steps (start, solution, 4 faults, pause/resume) | ✅ |
-| `n9k-clos` | ✅ gen (configs untested on a live N9Kv) | needs ~55 GB: deploy after the verify queue finishes | — | — |
+| `n9k-clos` | ✅ | ✅ 42/42 | ✅ all steps (start, solution, 5 faults, pause/resume) | ✅ |
 | `cvx-clos5`, `n9k-multisite`, `mv-interop`, `mv-dci` | — | — | — | — |
 | add-on `telemetry` | attach.sh + dashboard written, images pulled | untested | — | — |
 | add-on `automation` | attach.sh, `labauto:latest` built (ansible-core 2.18, arista.eos / cisco.nxos / nvidia.nvue), playbooks, Batfish script | untested | — | — |
@@ -95,7 +95,7 @@ status: approved — build in progress (hand over only when the whole catalog is
 |---|---|
 | 1 | ✅ done: `cmd_attach` runs `bash ./attach.sh` |
 | 2 | ✅ done: `curriculum.md` has ECMP entropy H, MACsec C on cEOS only, Dragonfly H |
-| 3 | Write README/TUTOR for `n9k-clos`; checks + faults after the first live deploy |
+| 3 | ✅ done: `n9k-clos` README, TUTOR, checks and faults |
 | 4 | Commit each lab only after `verify-lab.sh` passes; update this table + `LAB-QUIRKS.md` with any new quirk |
 | 5 | Dev deploys bypass `lab up`: always `keepalive_start` first (LAB-QUIRKS H2) and raise cEOS `fwd0` MTU by hand |
 
