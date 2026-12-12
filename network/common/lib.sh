@@ -88,7 +88,7 @@ export_config() {
     # cEOS `Cli -c` echoes "> <command>" (and a blank line) before the output - strip them
     arista_ceos)      cli "$n" "show running-config" | sed -e '/^> show running-config/d' -e '/./,$!d' ;;
     cisco_n9kv)       cli "$n" "show running-config" ;;
-    nvidia_cumulusvx) cli "$n" "nv config show -o yaml" ;;
+    nvidia_cumulusvx) cli "$n" "nv config show -o yaml" | grep -v "hashed-password: '\*'" ;;  # '*' would lock the login (LAB-QUIRKS C11)
     *)                return 1 ;;
   esac
 }

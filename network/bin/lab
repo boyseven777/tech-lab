@@ -67,8 +67,17 @@ cmd_up() {
   info "deploying $l ($mode, ~${RAM_GB} GB) ..."
   echo "$l" >"$ACTIVE_FILE"
   keepalive_start
-  ( cd "$run" && containerlab deploy -t topo.clab.yml --reconfigure ) >"$run/deploy.log" 2>&1 \
-    || { rm -f "$ACTIVE_FILE"; keepalive_stop; tail -30 "$run/deploy.log"; die "deploy failed (log: $run/deploy.log)"; }
+  if ! ( cd "$run" && containerlab deploy -t topo.clab.yml --reconfigure ) >"$run/deploy.log" 2>&1; then
+    # With ~40 nodes booting at once, containerlab's cEOS post-deploy step (re-applying the mgmt IP over the
+    # CLI) can time out on a few nodes. That is harmless here - the mgmt config is in every startup config -
+    # so continue when it is the ONLY error and the containers are running; readiness is checked below.
+    local errs; errs=$(grep -E '^[0-9:]+ ERRO' "$run/deploy.log" | grep -v 'post-deploy: failed CLI configuration' || true)
+    if [[ -z $errs && -n $(lab_nodes "$l") ]]; then
+      info "warning: containerlab post-deploy CLI step timed out on: $(grep -oE 'node "[^"]+" post-deploy' "$run/deploy.log" | cut -d'"' -f2 | tr '\n' ' ')(continuing)"
+    else
+      rm -f "$ACTIVE_FILE"; keepalive_stop; tail -30 "$run/deploy.log"; die "deploy failed (log: $run/deploy.log)"
+    fi
+  fi
 
   info "waiting for nodes to be ready (VM nodes take 3-8 min) ..."
   local deadline=$((SECONDS + ${READY_TIMEOUT:-900})) pending

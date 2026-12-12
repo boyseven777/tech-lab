@@ -73,3 +73,30 @@ status: approved — build in progress (hand over only when the whole catalog is
 | 4 | `lab` CLI, skills, progress file, doc updates (`docs/images.md`, `network/README.md`, AGENTS.md row) | Me | |
 | 5 | Build + verify each lab (deploy → solution → checks pass → faults → pause/resume round-trip → destroy) | Me | |
 | 6 | Commit + push per verified piece; hand over when the catalog is complete | Me | |
+
+## Build status (live — update as labs are verified)
+| Lab | Built | Dev checks | `verify-lab.sh` | Committed |
+|---|---|---|---|---|
+| `ceos-clos3` | ✅ | ✅ 30/30 | ✅ all steps (start, solution, 7 faults, pause/resume) | ✅ `d2217e3` |
+| `ceos-clos5` | ✅ | ✅ | ⚠️ all pass except 3 faults that break no check (see HANDOFF.md) | — |
+| `ceos-dci` | ✅ | ✅ | ✅ all steps (start, solution, 4 faults, pause/resume) | ✅ |
+| `cvx-clos3` | ✅ | ✅ 31/31 | ❌ solution locked SSH (quirk C11, fixed); re-verify | — |
+| `ceos-rail` | ✅ | ✅ (ECMP entropy 8/8 uplinks) | queued | — |
+| `ceos-dragonfly` | ✅ | ✅ 17/17 | not yet | — |
+| `cvx-ai-pod` | ✅ (solution YAML exported from live NVUE) | ✅ 29/29 | not yet | — |
+| `n9k-clos` | ✅ gen (configs untested on a live N9Kv) | needs ~55 GB: deploy after the verify queue finishes | — | — |
+| `cvx-clos5`, `n9k-multisite`, `mv-interop`, `mv-dci` | — | — | — | — |
+| add-on `telemetry` | attach.sh + dashboard written, images pulled | untested | — | — |
+| add-on `automation` | attach.sh, `labauto:latest` built (ansible-core 2.18, arista.eos / cisco.nxos / nvidia.nvue), playbooks, Batfish script | untested | — | — |
+| add-on `ztp` | — | — | — | — |
+
+### Pending to-dos (don't lose)
+| # | To-do |
+|---|---|
+| 1 | `bin/lab` `cmd_attach`: run `bash ./attach.sh` (rsync drops +x on /mnt/c) — edit only when no verify run is using `bin/lab` |
+| 2 | Update `curriculum.md`: ECMP polarization/entropy = **H** on cEOS (ceos-rail check 05); MACsec = C on cEOS only (no Linux MACsec in WSL kernel); Dragonfly H |
+| 3 | Write README/TUTOR for `n9k-clos`; checks + faults after the first live deploy |
+| 4 | Commit each lab only after `verify-lab.sh` passes; update this table + `LAB-QUIRKS.md` with any new quirk |
+| 5 | Dev deploys bypass `lab up`: always `keepalive_start` first (LAB-QUIRKS H2) and raise cEOS `fwd0` MTU by hand |
+
+Workarounds found so far: [`LAB-QUIRKS.md`](LAB-QUIRKS.md). Agent handoff state: [`HANDOFF.md`](HANDOFF.md).

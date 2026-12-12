@@ -63,6 +63,7 @@ building the labs (2026-12-12) and is fixed in the file named in the last column
 | C8 | Not available on VX | — | no gNMI server (use OpenTelemetry / NVUE REST :8765), no MACsec; `nv set qos roce mode lossless` applies **with operational state** (PFC prio 3, ECN TC 0,3 ~146 KB–1.43 MB, trust pcp,dscp) but no ASIC acts on it | `curriculum.md` |
 | C9 | — | footprint | ~1.9 GB/node (4 GB allocated), ready ~2–3 min; SSH `cumulus` / `Clab123!`, `sudo` without password | `docs/images.md` |
 | C10 | Interfaces with gaps (swp1, swp2, swp5) work | vrnetlab maps by index (tap5 ↔ swp5, same MAC) | nothing to do | — |
+| C11 | A node booted from an exported config refuses SSH; every check reads 0/N while the fabric is actually up | `nv config show -o yaml` exports `system aaa user cumulus hashed-password: '*'`, which locks the account when the YAML is re-applied | every export drops that line (`grep -v`), so vrnetlab's `Clab123!` stays | `common/lib.sh` `export_config`, `common/cvx-build-solution.sh` |
 
 ## Cisco N9Kv-lite 10.6.4.M (vrnetlab) — labs still being built, findings so far
 | # | Symptom | Root cause | Fix | Where |
