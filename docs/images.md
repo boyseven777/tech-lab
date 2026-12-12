@@ -1,25 +1,37 @@
 ---
-summary: Virtual switch / NOS image inventory, versions, Containerlab import recipes, and RoCEv2 labbing notes
+summary: Virtual switch / NOS image inventory, NAS storage location, SHA-256 checksums, Containerlab import recipes, and RoCEv2 labbing notes
 last_verified: 2026-12-12
 ---
 # Virtual NOS & Lab Images
 
-Binaries are **never committed to git** (`.gitignore` excludes `images/*` and image extensions). Keep working copies on **`win11-workstation` WSL2** under `~/clab-images/` (avoid running Containerlab directly off `/mnt/c`).
+Binaries are **never committed to git** (GitHub blocks files > 100 MB; `.gitignore` excludes `images/*` and image extensions).
 
-## Current inventory (checked 2026-12-12 in `C:\Users\Adrian\Downloads`)
-| File | Size | Arch / Format | Containerlab kind | Status & Recommendation |
+## Canonical image store (Home NAS — CephFS Media share)
+| OS / Host | Path |
+|---|---|
+| SMB share | `//10.10.10.101/media/studies/lab-images/` |
+| Windows (`win11-workstation`) | `M:\studies\lab-images\` |
+| Fedora (`fedora-laptop`) | `/mnt/media/studies/lab-images/` |
+| macOS (`macbook-pro`) | `/Volumes/media/studies/lab-images/` |
+| WSL2 working cache (`win11-workstation`) | `~/clab-images/` (copy locally before `docker import` / `vrnetlab` — don't run Containerlab off SMB or `/mnt/c`) |
+
+## Stored images (verified 2026-12-12 on `M:\studies\lab-images\`)
+| File | Size | SHA-256 | Containerlab kind | Status & Notes |
 |---|---|---|---|---|
-| `cEOS64-lab-4.33.2F.tar.xz` | 571 MB | x86_64 container | `arista_ceos` | **Keep — ready now.** Fast native container (~0.5–1 GB RAM/node), BGP/EVPN-VXLAN/MLAG/QoS/ECN/PFC CLI. Newer **4.35.x / 4.36.x** exist on arista.com if newer EOS features are needed. |
-| `nexus9300v.9.3.9.qcow2` | 1.84 GB | x86_64 QEMU VM | `cisco_n9kv` (via `vrnetlab`) | **Usable, but legacy/EOL (9.3.x).** If modern NX-OS is needed, pull **10.4 / 10.5 / 10.6** `nexus9300v64` `.qcow2` (~10–12 GB RAM + 4 vCPU/node, UEFI `OVMF` in `vrnetlab`). |
-| `cEOSarm-lab-4.34.1F-EFT3.tar` | 542 MB | ARM64 pre-release (`EFT3`) | `arista_ceos` (ARM) | **Delete on Win11.** Wrong arch for x86_64 PC and an old EFT build. |
-| `veos-4.29.2F.tgz` | 521 MB | x86_64 VM (EVE-NG era) | — | **Delete.** Superseded by `cEOS64-lab` for Containerlab; EVE-NG is uninstalled. |
+| `cEOS64-lab-4.33.2F.tar.xz` | 571 MB | `796EF21FFB41BC6AA3C5DCE57977EB5F48408B4816162709F383C738420660C7` | `arista_ceos` | **Ready now.** Fast native x86_64 container (~0.5–1 GB RAM/node), BGP/EVPN-VXLAN/MLAG/QoS/ECN/PFC CLI. Newer **4.35.x / 4.36.x** exist on arista.com if wanted. |
+| `nexus9300v.9.3.9.qcow2` | 1.84 GB | `4D3E1ED2D105803F5118459974D2A760C280D7FACE95C16EEA4A09B2F7702312` | `cisco_n9kv` (`vrnetlab`) | **Usable, legacy/EOL (9.3.x).** For modern NX-OS, pull **10.4 / 10.5 / 10.6** `nexus9300v64` `.qcow2` (~10–12 GB RAM + 4 vCPU/node, UEFI `OVMF` in `vrnetlab`). |
 
-## Containerlab import recipes (run inside Win11 WSL2)
+## Not migrated (left in `win11` `Downloads` — safe to delete)
+| File | Why skipped |
+|---|---|
+| `cEOSarm-lab-4.34.1F-EFT3.tar` (542 MB) | ARM64 pre-release (`EFT3`); wrong arch for Win11 x86_64. Pull GA `cEOSarm-lab-4.35/4.36` if ever needed on MacBook. |
+| `veos-4.29.2F.tgz` (521 MB) | Legacy EVE-NG VM image (4.29.2F); superseded by `cEOS64-lab`. |
+
+## Containerlab import recipes (Win11 WSL2)
 
 ### Arista cEOS (`arista_ceos`)
+Copy from NAS (`M:\studies\lab-images\`) into WSL2 `~/clab-images/` (from Windows PowerShell: `Copy-Item M:\studies\lab-images\cEOS64-lab-4.33.2F.tar.xz \\wsl$\Ubuntu-24.04\home\aso\clab-images\`), then inside WSL2:
 ```bash
-mkdir -p ~/clab-images
-cp /mnt/c/Users/Adrian/Downloads/cEOS64-lab-4.33.2F.tar.xz ~/clab-images/
 docker import ~/clab-images/cEOS64-lab-4.33.2F.tar.xz ceos:4.33.2F
 ```
 
