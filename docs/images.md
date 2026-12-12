@@ -6,14 +6,18 @@ last_verified: 2026-12-12
 
 Binaries are **never committed to git** (GitHub blocks files > 100 MB; `.gitignore` excludes `images/*` and image extensions).
 
-## Canonical image store (Home NAS — CephFS Media share)
-| OS / Host | Path |
-|---|---|
-| SMB share | `//10.10.10.101/media/studies/lab-images/` |
-| Windows (`win11-workstation`) | `M:\studies\lab-images\` |
-| Fedora (`fedora-laptop`) | `/mnt/media/studies/lab-images/` |
-| macOS (`macbook-pro`) | `/Volumes/media/studies/lab-images/` |
-| WSL2 working cache (`win11-workstation`) | `~/clab-images/` (copy locally before `docker import` / `vrnetlab` — don't run Containerlab off SMB or `/mnt/c`) |
+## Canonical image store (Home NAS — CephFS Media share) + Deco USB backup
+| Store | OS / Host | Path |
+|---|---|---|
+| **Primary (NAS / CephFS)** | SMB share | `//10.10.10.101/media/studies/lab-images/` |
+| | Windows (`win11-workstation`) | `M:\studies\lab-images\` |
+| | Fedora (`fedora-laptop`) | `/mnt/media/studies/lab-images/` |
+| | macOS (`macbook-pro`) | `/Volumes/media/studies/lab-images/` |
+| **Backup mirror (Deco USB)** | SMB share | `//10.10.10.254/G/Studies/lab-images/` |
+| | Windows (`win11-workstation`) | `K:\Studies\lab-images\` |
+| | Fedora (`fedora-laptop`) | `/mnt/deco/Studies/lab-images/` |
+| | macOS (`macbook-pro`) | `/Volumes/10.10.10.254/Studies/lab-images/` |
+| **WSL2 working cache** | `win11-workstation` WSL2 | `~/clab-images/` (copy locally before `docker import` / `vrnetlab` — don't run Containerlab off SMB or `/mnt/c`) |
 
 ## Stored images (all SHA-256 verified on CephFS, 2026-12-12)
 | File | Size | SHA-256 | Containerlab kind | Role & Notes |
