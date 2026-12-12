@@ -8,6 +8,7 @@ status: build in progress — see PLAN.md; commands below are the interface bein
 Learn leaf-spine fabric design and operations (basic → intermediate → advanced, 8 domains, 3 vendors + multivendor)
 with **one Socratic tutor session** that spins the right lab up when a topic needs hands-on work and tears it down
 when you pause. Build plan and decisions: [`PLAN.md`](PLAN.md). Topic matrix and feasibility marks: [`curriculum.md`](curriculum.md).
+Every workaround that makes the virtual labs work (WSL keepalive, KVM, cEOS `fwd0`/UTF-8/MGMT VRF, Cumulus RMAC/timers, N9Kv naming…): [`LAB-QUIRKS.md`](LAB-QUIRKS.md).
 
 ## 1. Where it runs
 | Machine | Can do |
