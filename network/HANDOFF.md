@@ -1,6 +1,6 @@
 # Handoff: leaf-spine lab catalog build (in progress)
 
-Last updated: 2026-12-12 18:30 HKT, by Claude Opus 5.5 (session `f4a54457`).
+Last updated: 2026-12-12 19:45 HKT, by Claude Opus 5.5 (session `f4a54457`).
 
 This file is for any agent picking up the build. Read these first: `../AGENTS.md`, [PLAN.md](PLAN.md) (decisions, catalog, live build-status table, to-dos), [LAB-QUIRKS.md](LAB-QUIRKS.md) (every workaround) and [README.md](README.md) (how the tutor and the `lab` CLI work).
 
@@ -27,21 +27,20 @@ This file is for any agent picking up the build. Read these first: `../AGENTS.md
 | Active lab | `cat ~/clab-runs/.active` (empty means none). Clean up with `lab pause --discard` |
 | Dev deploys (bypassing `lab up`) | Run `keepalive_start` first (quirk H2) and set cEOS `fwd0` MTU to 9214 by hand (quirk A-series) |
 
-## Status per lab
+## Status per lab (verify chain finished 19:38)
 
 | Lab | Verify result | Next action |
 |---|---|---|
-| `ceos-clos3` | ✅ all steps | Committed `d2217e3` |
-| `ceos-dci` | ✅ all steps (start 79 s, solution 126 s, 4 faults, pause/resume) | Committed together with this file |
-| `ceos-clos5` | ⚠️ was: 3 faults broke no check. Checks and faults are now fixed (see below) | Re-verify |
-| `cvx-clos3` | ❌ "solution converges" failed with 0/N on every SSH check. **Root cause found and fixed** (quirk C11) | Re-verify |
-| `ceos-rail` | ✅ all steps (start 261 s, solution 325 s, 4 faults, pause/resume 327 s) | Committed |
-| `ceos-dragonfly` | Dev checks 17/17, never verified | Run verify |
-| `cvx-ai-pod` | Dev checks 29/29, never verified. Its solution YAMLs had the same C11 bug (fixed) | Run verify |
-| `n9k-clos` | Generator and configs only (`tools/gen.py`); never deployed; RAM_GB=55 | Deploy, debug, then write checks, faults, README and TUTOR |
+| `ceos-clos3`, `ceos-dci`, `ceos-rail`, `ceos-dragonfly` | ✅ all steps | Committed |
+| `cvx-clos3` | Login fix (C11) confirmed: start, solution, 2 of 4 faults and pause/resume pass. Faults **`mtu-spine2`** and **`vni-leaf3`** break no check (the earlier "21 failing" was the login lock) | MTU: add a 9000-byte DF ping that must cross spine2, for example leaf-to-leaf Lo pings on both spine paths, or force the path. VNI: add an h-to-h bridged ping on the VLAN whose VNI leaf3 changes (as ceos-clos3 did for vni-mismatch) |
+| `ceos-clos5` | All pass except **`nhu-missing-ss`** (breaks no check, even with both super-spines) | Inspect live: on p1l1, `show bgp evpn route-type imet detail`, with the fault applied. cEOS may not rewrite the EVPN next hop over eBGP, or may need a hard clear first. If it doesn't, replace the fault, for example by dropping `send-community extended` on the super-spines |
+| `cvx-ai-pod` | Every fault breaks a check, but **`mtu-ss3`** and **`roce-off-s1r3`** don't *recover*: "g11 -> g21 8900-byte DF ping" still fails after reveal. ss-uplink and fe-svi pass | Likely Linux PMTU caching on g11 (an ICMP frag-needed during the fault lowers the cached PMTU for about 10 min). Fix: run `ip route flush cache` on the source host before the jumbo ping in that check. Also confirm that `roce-off-s1r3` revert restores the MTU |
+| `n9k-clos` | Generator and configs only; never deployed; RAM_GB=55 | Deploy, debug, then write checks, faults, README and TUTOR |
 | `n9k-multisite`, `cvx-clos5`, `mv-interop`, `mv-dci` | Not started | Build from the PLAN.md catalog |
-| Add-ons `telemetry`, `automation` | Written, untested | Test with `lab attach <addon>` after fixing to-do 1 |
+| Add-ons `telemetry`, `automation` | Written, untested | Fix to-do 1, then `lab attach <addon>` |
 | Add-on `ztp` | Not started | — |
+
+Re-verify a single lab: `wsl -d Containerlab --exec bash /mnt/c/Users/Adrian/Documents/tech-lab/network/common/verify-chain.sh <lab>`. Logs are in `~/clab-runs/verify-logs/`.
 
 ## ceos-clos5 fault fixes (done 17:58, not yet verified live)
 
@@ -85,4 +84,4 @@ What to do next: commit every lab whose verify shows all PASS, together with the
 
 ## Uncommitted work on this machine
 
-Unverified labs are deliberately not committed. They exist only in this working tree on `win11-workstation`: `ceos-clos5/`, `ceos-dragonfly/`, `cvx-clos3/`, `cvx-ai-pod/`, `n9k-clos/`, `common/addons/` and `common/cvx-build-solution.sh`. An agent on another machine won't see them.
+Unverified labs are deliberately not committed. They exist only in this working tree on `win11-workstation`: `ceos-clos5/`, `cvx-clos3/`, `cvx-ai-pod/`, `n9k-clos/`, `common/addons/` and `common/cvx-build-solution.sh`. An agent on another machine won't see them.
