@@ -50,7 +50,8 @@ Vendor columns come from the probes in [`common/probe/`](common/probe/) — re-r
 | PFC watchdog | ✗ | C | C | `cvx-ai-pod`, `n9k-clos` |
 | ETS / bandwidth guarantee | ✗ | C | C | `cvx-ai-pod`, `n9k-clos` |
 | Outer DSCP propagation (VXLAN) | ✗ (unsupported) | T | T | theory |
-| ECMP hash seed / polarization | ✗ (seed unsupported) | C (`ip load-sharing … rotate`) | C (`forwarding hash-seed`) | `ceos-rail` (observe), `cvx-ai-pod` |
+| ECMP hash seed / polarization | H for entropy (8 flows spread over 8/8 uplinks, 1 flow stays on 1: `ceos-rail` check 05); ✗ for the seed knob | C (`ip load-sharing … rotate`) | C (`forwarding hash-seed`) | `ceos-rail` (observe), `cvx-ai-pod` |
+| Dragonfly (all-to-all groups, global links, OSPF areas) | H | not built (RAM) | not built | `ceos-dragonfly` |
 | RoCEv2 traffic emulation | H (`roce-gen` UDP/4791 + DSCP from labhost) | H | H | rail labs |
 | Packet spraying / flowlet, INT, deep buffers | T | T | T | theory |
 | gNMI streaming | H | H (`feature grpc`) | ✗ (no gNMI server) → OpenTelemetry H* | add-on `telemetry` |

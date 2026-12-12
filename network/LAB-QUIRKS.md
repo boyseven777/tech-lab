@@ -49,6 +49,7 @@ building the labs (2026-12-12) and is fixed in the file named in the last column
 | A14 | Works and is useful | software data plane really hashes on L4 ports | RoCEv2-style UDP/4791 with varying source ports spreads over 8/8 spine uplinks; a single flow stays on one | `ceos-rail/checks/05-ecmp-entropy.sh` |
 | A15 | A BFD 50 ms × 1 "fault" broke nothing | cEOS keeps up at that rate in the lab | fault dropped | — |
 | A16 | `cfgtest` false errors | test node lacks the interfaces the config names, or filtering removed a parent line | test on a node with matching ports; feed the whole file into an aborted config session | `common/probe/cfgtest-ceos.sh` |
+| A17 | Removing `neighbor EVPN next-hop-unchanged` from eBGP super-spines changes nothing (the IMET next hop stays the originating VTEP, even after a soft clear) | cEOS keeps the EVPN next hop over eBGP by default; FRR/NX-OS rewrite it. The line stays in the configs because it's portable | the ceos-clos5 fault was replaced by `extcomm-ss` (drop `send-community extended`) | `ceos-clos5/faults/extcomm-ss.sh` |
 
 ## NVIDIA Cumulus VX 5.12.1 (vrnetlab)
 | # | Symptom | Root cause | Fix | Where |
@@ -80,6 +81,7 @@ building the labs (2026-12-12) and is fixed in the file named in the last column
 | L2 | `roce-gen` = RoCEv2-shaped UDP/4791 with DSCP 26/48 and source-port ranges (scapy) — classification/entropy tests, not real RDMA | `common/labhost/bin/roce-gen` |
 | L3 | `macgen N` = N ARP probes from distinct MACs → N EVPN type-2 routes (scale drill) | `common/labhost/bin/macgen` |
 | L4 | FRR WAN routers use Linux VRFs per tenant so the WAN can never leak RED↔BLUE | lab `hosts/wan1/net.sh` |
+| L5 | After an MTU fault is reverted, a routed jumbo ping from a host still fails ("message too long, mtu=1500") for about 10 min | The host cached the lower path MTU from the ICMP frag-needed it got during the fault. VXLAN-only paths don't do this, because the ICMP goes to the leaf VTEP | the check runs `ip route flush cache` before the DF ping | `cvx-ai-pod/checks/03-rails.sh` |
 
 ## Build-time verification
 `network/common/verify-lab.sh <lab>`: start configs boot → solution converges with every check passing → every fault breaks ≥ 1 check and recovers after reveal → pause saves configs → resume restores them and all checks pass. A lab is only committed after this passes.

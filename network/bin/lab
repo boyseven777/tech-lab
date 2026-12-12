@@ -168,7 +168,8 @@ cmd_attach() {
   local a=${1:?addon} l; l=$(active_lab) || die "no lab running"
   local d="$NET_DIR/common/addons/$a"; [[ -d $d ]] || die "unknown add-on '$a'"
   local run="$RUNS_DIR/addon-$a"; rsync -a --delete "$d/" "$run/"
-  ( cd "$run" && LAB=$l NET_DIR=$NET_DIR ./attach.sh ) || die "attach $a failed"
+  # bash ./attach.sh: rsync from /mnt/c drops the +x bit
+  ( cd "$run" && LAB=$l NET_DIR=$NET_DIR bash ./attach.sh ) || die "attach $a failed"
 }
 
 case ${1:-} in

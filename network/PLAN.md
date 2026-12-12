@@ -93,8 +93,8 @@ status: approved — build in progress (hand over only when the whole catalog is
 ### Pending to-dos (don't lose)
 | # | To-do |
 |---|---|
-| 1 | `bin/lab` `cmd_attach`: run `bash ./attach.sh` (rsync drops +x on /mnt/c) — edit only when no verify run is using `bin/lab` |
-| 2 | Update `curriculum.md`: ECMP polarization/entropy = **H** on cEOS (ceos-rail check 05); MACsec = C on cEOS only (no Linux MACsec in WSL kernel); Dragonfly H |
+| 1 | ✅ done: `cmd_attach` runs `bash ./attach.sh` |
+| 2 | ✅ done: `curriculum.md` has ECMP entropy H, MACsec C on cEOS only, Dragonfly H |
 | 3 | Write README/TUTOR for `n9k-clos`; checks + faults after the first live deploy |
 | 4 | Commit each lab only after `verify-lab.sh` passes; update this table + `LAB-QUIRKS.md` with any new quirk |
 | 5 | Dev deploys bypass `lab up`: always `keepalive_start` first (LAB-QUIRKS H2) and raise cEOS `fwd0` MTU by hand |
