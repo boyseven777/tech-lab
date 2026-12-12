@@ -1,0 +1,75 @@
+---
+summary: Approved build plan for the leaf-spine Containerlab curriculum (cEOS / Cumulus VX / N9Kv / multivendor) driven by the socratic-tutor skill
+last_verified: 2026-12-12
+status: approved — build in progress (hand over only when the whole catalog is verified)
+---
+# Leaf-Spine Lab Curriculum — Build Plan
+
+## Decisions (owner, 2026-12-12)
+| # | Decision |
+|---|---|
+| 1 | Curriculum = owner's 8-domain × 3-level matrix (below); every item marked **H** hands-on · **C** config/show only · **T** theory/design · **P** probe first, result recorded in `curriculum.md` |
+| 2 | **One tutor session** (`socratic-tutor`) drives everything; labs are spun up/paused on demand by repo skills; **one lab running at a time** (+ optional add-ons) |
+| 3 | When a topic exists on several vendors the tutor **always asks** which vendor lab to use |
+| 4 | **Build and verify the whole catalog before hand-over** |
+| 5 | Lab host = WSL distro **`Containerlab`** (Debian 12, user `clab`, containerlab 0.83.0, Docker 27.5); `.wslconfig` `memory=112GB`, `swap=16GB` → per-lab ceiling ~100 GB |
+| 6 | RoCE: virtual data planes don't run PFC/ECN/DCQCN; lossless is taught as config + show + Linux emulation + theory (real RDMA → Proxmox CTs 311/312 or NVIDIA Air). WSL kernel has no `rdma_rxe` |
+| 7 | gNMI, Ansible/Batfish/SuzieQ and ZTP run as lightweight add-on containers |
+
+## Images (no new downloads needed)
+| Image | Build | Container image |
+|---|---|---|
+| `cEOS64-lab-4.37.0F.tar.xz` | `docker import` | `ceos:4.37.0F` |
+| `nexus9300v64-lite.10.6.4.M.qcow2` | srl-labs/vrnetlab `cisco/n9kv` (copy as `n9kv-9300-lite-10.6.4.M.qcow2`) | `vrnetlab/cisco_n9kv:9300-lite-10.6.4.M` |
+| `cumulus-linux-5.12.1-vx-amd64-qemu.qcow2` | srl-labs/vrnetlab `nvidia/cumulus-vx` (name already matches) | `vrnetlab/nvidia_cumulus-vx:5.12.1` |
+
+## Curriculum matrix
+| Domain | Basic | Intermediate | Advanced |
+|---|---|---|---|
+| Topology | 2-tier Clos H · E-W vs N-S H · oversubscription T · roles H | 3 vs 5-stage H · breakout math T · OOB/mgmt VRF H | rail-optimized H · non-blocking T+H · Dragonfly vs fat-tree H(mini)+T |
+| Underlay | routed/no-STP, ECMP, /31, /32, MTU H | eBGP ASN schemes H · OSPF/IS-IS+iBGP H · BFD H | BGP unnumbered (RFC 5549) H · BGP PIC P · DLB T (C on Cumulus) |
+| Overlay | VXLAN basics H · flood-and-learn H | EVPN RT1–5 H · symmetric vs asymmetric IRB H · anycast GW H | RT6–8 / OISM / TRM P · PIM-SM underlay vs IR H(NX-OS) P(others) · BiDir P · ARP suppression H |
+| Redundancy | single-homed H · active-standby bond H · LACP H | MLAG/vPC+VXLAN H · ESI-LAG H (P NX-OS) | RT-1 mass withdrawal H · DF election P · split-brain recovery H |
+| Security | VRF-Lite H · VNI mapping H · edge ACLs P | RT/RD H · route leaking H · CoPP C | GBP/SGT T(P) · MACsec C (H Linux) · stateful FW insertion H |
+| DCI | L2-stretch risks T+H · L3 WAN handoff H | BGW H/P · Inter-AS A H / B P / C H · Multi-Pod vs Multi-Site H | Multi-Site / RFC 9014 H/P · WAN BUM suppression P · DCI encryption (IPsec) H |
+| QoS & TE | DSCP/CoS C+H · queues/buffers C/T · ECMP polarization P | outer DSCP copy C+P · deep buffers T · ECN C + Linux H | lossless RoCEv2 C + emulation H + T · packet spraying/flowlet T |
+| Automation | CLI verify H · VXLAN ping/trace P · LLDP H | Ansible H · Terraform (NX-OS) P · Containerlab H · gNMI H | Batfish H · SuzieQ H · ZTP/POAP P · INT T |
+
+## Lab catalog
+| Lab | Nodes | ~RAM |
+|---|---|---|
+| `ceos-clos3` | 2 spine, 4 leaf (MLAG + ESI pair), 2 border, FRR WAN, nftables FW, 6 hosts | 14 GB |
+| `ceos-clos5` | 2 super-spine + 3 pods × (2 spine + 4 leaf), scale drill | 30 GB |
+| `ceos-dci` | 2 sites × (spine, 2 leaf, 2 BGW), 2 WAN, strongSwan | 18 GB |
+| `ceos-rail` | 2 SU × 8 rail leaves + 8 spine, 16 GPU-servers × 8 NICs | 40 GB |
+| `ceos-dragonfly` | 3 groups × 3 routers | 14 GB |
+| `cvx-clos3` | 2 spine, 4 leaf (MLAG + EVPN-MH), border | 28 GB |
+| `cvx-clos5` | 2 super-spine + 2 pods × (2 spine + 3 leaf) | 48 GB |
+| `cvx-ai-pod` | 2 SU × (4 rail leaf + 2 spine) + 4 super-spine + 2 front-end leaf | 72 GB |
+| `n9k-clos` | 2 spine + 6 leaf (vPC, ESI, single, border pair), FRR WAN | 64 GB |
+| `n9k-multisite` | 2 × (spine, 2 leaf, 2 anycast BGW) + DCI core | 80 GB |
+| `mv-interop` | cEOS + Cumulus spines; cEOS MLAG / N9Kv vPC / Cumulus EVPN-MH leaf pairs | 35 GB |
+| `mv-dci` | site A cEOS + site B N9Kv Multi-Site / RFC 9014 + WAN | 45 GB |
+| add-on `telemetry` | gnmic + Prometheus + Grafana | ~1 GB |
+| add-on `automation` | Ansible runner + Batfish + SuzieQ | ~3 GB |
+| add-on `ztp` | DHCP + HTTP host | <0.5 GB |
+
+## Layout
+| Path | Content |
+|---|---|
+| `network/curriculum.md` | Matrix + mode + lab mapping + probe results; tutor skill-map source |
+| `network/bin/lab` | CLI: `list · up · pause · resume · check · fault · status` (runs in `Containerlab` distro) |
+| `network/common/` | `labhost` Dockerfile, traffic/ECN helpers, add-on stacks |
+| `network/<lab>/` | `topo.clab.yml` · `README.md` (tasks) · `TUTOR.md` (tutor-only) · `configs/{start,solution}/` · `checks/` · `faults/` |
+| `.claude/skills/{fabric-tutor,lab-up,lab-pause,lab-check,lab-fault}/` | Thin wrappers over `network/bin/lab`; `fabric-tutor` invokes `socratic-tutor` |
+| `notes/progress/fabric-tutor.md` + `notes/progress/work/<lab>/` | Saved skill map + learner's saved configs |
+
+## Execution
+| # | Step | Owner | Status |
+|---|---|---|---|
+| 1 | `.wslconfig` 112 GB / 16 GB swap + `wsl --shutdown` | Me | ✅ 110 GB visible |
+| 2 | Images → `~/clab-images`, SHA-256, `docker import`, vrnetlab builds, `labhost` + add-on images, measure RAM/node | Me | in progress |
+| 3 | Probe every **P** item per NOS → `curriculum.md` | Me | |
+| 4 | `lab` CLI, skills, progress file, doc updates (`docs/images.md`, `network/README.md`, AGENTS.md row) | Me | |
+| 5 | Build + verify each lab (deploy → solution → checks pass → faults → pause/resume round-trip → destroy) | Me | |
+| 6 | Commit + push per verified piece; hand over when the catalog is complete | Me | |
