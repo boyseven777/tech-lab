@@ -7,12 +7,45 @@ last_verified: 2026-12-12
 Start: `/fabric-tutor` or `/lab-up cvx-ai-pod`. ~35 GB RAM (18 VMs), ready in ~4 min. Devices: `lab console <node>` (`cumulus` / `Clab123!`).
 
 ## Topology
-```
-                 ss1      ss2      ss3      ss4               super-spines (AS 65200)
-            s1sp1  s1sp2                s2sp1  s2sp2           SU spines (AS 65201 / 65202)
-       s1r1 s1r2 s1r3 s1r4         s2r1 s2r2 s2r3 s2r4         rail leaves (AS 652<su><rail>)
-       g11 .. g14 (NIC k -> rail k)  g21 .. g24
-          \__ eth5 __ fe1 ===== fe2 __ eth5 __/                 front-end fabric (AS 65291 / 65292)
+```mermaid
+flowchart TB
+  subgraph SS["Super-spines · AS 65200"]
+    direction LR
+    ss1 ~~~ ss2 ~~~ ss3 ~~~ ss4
+  end
+  subgraph SU1S["SU1 spines · AS 65201"]
+    direction LR
+    s1sp1 ~~~ s1sp2
+  end
+  subgraph SU2S["SU2 spines · AS 65202"]
+    direction LR
+    s2sp1 ~~~ s2sp2
+  end
+  subgraph SU1R["SU1 rail leaves · AS 6521k"]
+    direction LR
+    s1r1 ~~~ s1r2 ~~~ s1r3 ~~~ s1r4
+  end
+  subgraph SU2R["SU2 rail leaves · AS 6522k"]
+    direction LR
+    s2r1 ~~~ s2r2 ~~~ s2r3 ~~~ s2r4
+  end
+  subgraph SU1G["SU1 servers"]
+    direction LR
+    g11 ~~~ g12 ~~~ g13 ~~~ g14
+  end
+  subgraph SU2G["SU2 servers"]
+    direction LR
+    g21 ~~~ g22 ~~~ g23 ~~~ g24
+  end
+  SS -- "every super-spine to every SU spine" --- SU1S
+  SS --- SU2S
+  SU1S -- "full mesh" --- SU1R
+  SU2S -- "full mesh" --- SU2R
+  SU1R -- "rail k ↔ NIC k" --- SU1G
+  SU2R -- "rail k ↔ NIC k" --- SU2G
+  SU1G -- "eth5" --- fe1["fe1 · front-end · AS 65291"]
+  SU2G -- "eth5" --- fe2["fe2 · front-end · AS 65292"]
+  fe1 === fe2
 ```
 | Node | Ports |
 |---|---|

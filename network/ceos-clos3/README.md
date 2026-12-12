@@ -8,13 +8,35 @@ Start: `/fabric-tutor` (the tutor brings this lab up when a topic needs it) or `
 Devices: `lab console <node>` inside `wsl -d Containerlab`. ~14 GB RAM, ready in ~1 min.
 
 ## Topology
-```
-                 spine1 (AS65000)          spine2 (AS65000)
-        Et1..Et6 /  |  |  |  |  \      /  |  |  |  |  \ Et1..Et6
-           leaf1  leaf2  leaf3  leaf4  border1  border2
-           \_MLAG_/       \_ESI__/       |  \fw1   |
-            |  | \h6       |  |  \h4     |         |
-            h1 h2          h3 h5         +--wan1---+   (FRR, AS65500)
+```mermaid
+flowchart TB
+  subgraph SP["Spine layer · AS 65000 · each spine links to every switch below"]
+    direction LR
+    spine1 ~~~ spine2
+  end
+  subgraph MLAG["MLAG pair · AS 65101 · shared VTEP 10.255.2.12"]
+    direction LR
+    leaf1 <-- "peer-link Et3-4" --> leaf2
+  end
+  subgraph ESI["ESI all-active pair"]
+    direction LR
+    leaf3 ~~~ leaf4
+  end
+  subgraph BRD["Border pair"]
+    direction LR
+    border1 ~~~ border2
+  end
+  SP --- MLAG
+  SP --- ESI
+  SP --- BRD
+  MLAG -- "LACP" --- h1
+  MLAG -- "active-backup" --- h2
+  leaf2 --- h6
+  ESI -- "LACP" --- h3
+  leaf3 --- h5
+  leaf4 --- h4
+  border1 -- "Et4 inside / Et5 outside" --- fw1["fw1 · nftables"]
+  BRD -- "Et3 · dot1q 100 RED / 200 BLUE" --- wan1["wan1 · FRR · AS 65500"]
 ```
 | Link | Local | Peer |
 |---|---|---|

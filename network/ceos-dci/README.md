@@ -7,11 +7,22 @@ last_verified: 2026-12-12
 Start: `/fabric-tutor` or `/lab-up ceos-dci`. ~15 GB RAM, ready in ~1 min. Devices: `lab console <node>`.
 
 ## Topology
-```
-   site A (AS 6501x)                                   site B (AS 6502x)
-   spineA ── leafA1 (hA1, VLAN 10)                     spineB ── leafB1 (hB1, VLAN 10)
-     │    └─ leafA2 (hA2, VLAN 20)                       │    └─ leafB2 (hB2, VLAN 30)
-     └── bgwA ──Et2── wan1 (AS 65100) ──Et2── bgwB ──────┘
+```mermaid
+flowchart LR
+  subgraph A["Site A · AS 6501x"]
+    direction TB
+    spineA --- leafA1["leafA1 · hA1 VLAN 10"]
+    spineA --- leafA2["leafA2 · hA2 VLAN 20"]
+    spineA --- bgwA
+  end
+  subgraph B["Site B · AS 6502x"]
+    direction TB
+    spineB --- leafB1["leafB1 · hB1 VLAN 10"]
+    spineB --- leafB2["leafB2 · hB2 VLAN 30"]
+    spineB --- bgwB
+  end
+  bgwA -- "Et2" --- wan1["wan1 · AS 65100"]
+  wan1 -- "Et2" --- bgwB
 ```
 | Item | Site A | Site B |
 |---|---|---|

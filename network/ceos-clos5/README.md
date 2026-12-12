@@ -7,13 +7,51 @@ last_verified: 2026-12-12
 Start: `/fabric-tutor` or `/lab-up ceos-clos5`. ~34 GB RAM, ready in ~2 min. Devices: `lab console <node>`.
 
 ## Topology
-```
-                    ss1            ss2                (super-spines, AS 65000)
-           /   /   /   \   \   \  (each ss -> all 6 pod spines, numbered /31)
-       p1s1 p1s2   p2s1 p2s2   p3s1 p3s2              (pod spines, AS 65100 / 65200 / 65300)
-        |  x  |     |  x  |     |  x  |               (unnumbered: IPv6 link-local only)
-   p1l1..p1l4   p2l1..p2l4   p3l1..p3l4               (leaves, AS 65p0n)
-     h11..h14     h21..h24     h31..h34                (one host per leaf, Ethernet3)
+```mermaid
+flowchart TB
+  subgraph SS["Super-spines · AS 65000 · each links to all 6 pod spines (numbered /31)"]
+    direction LR
+    ss1 ~~~ ss2
+  end
+  subgraph POD1["Pod 1"]
+    direction TB
+    subgraph P1S["Pod spines · AS 65100"]
+      direction LR
+      p1s1 ~~~ p1s2
+    end
+    subgraph P1L["Leaves"]
+      direction LR
+      p1l1["p1l1 · h11"] ~~~ p1l2["p1l2 · h12"] ~~~ p1l3["p1l3 · h13"] ~~~ p1l4["p1l4 · h14"]
+    end
+    P1S -- "unnumbered · every spine to every leaf" --- P1L
+  end
+  subgraph POD2["Pod 2"]
+    direction TB
+    subgraph P2S["Pod spines · AS 65200"]
+      direction LR
+      p2s1 ~~~ p2s2
+    end
+    subgraph P2L["Leaves"]
+      direction LR
+      p2l1["p2l1 · h21"] ~~~ p2l2["p2l2 · h22"] ~~~ p2l3["p2l3 · h23"] ~~~ p2l4["p2l4 · h24"]
+    end
+    P2S -- "unnumbered · every spine to every leaf" --- P2L
+  end
+  subgraph POD3["Pod 3"]
+    direction TB
+    subgraph P3S["Pod spines · AS 65300"]
+      direction LR
+      p3s1 ~~~ p3s2
+    end
+    subgraph P3L["Leaves"]
+      direction LR
+      p3l1["p3l1 · h31"] ~~~ p3l2["p3l2 · h32"] ~~~ p3l3["p3l3 · h33"] ~~~ p3l4["p3l4 · h34"]
+    end
+    P3S -- "unnumbered · every spine to every leaf" --- P3L
+  end
+  SS --- P1S
+  SS --- P2S
+  SS --- P3S
 ```
 | Item | Value |
 |---|---|

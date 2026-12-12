@@ -7,12 +7,29 @@ last_verified: 2026-12-12
 Start: `/fabric-tutor` or `/lab-up ceos-dragonfly`. ~15 GB RAM, ready in ~1 min. Devices: `lab console <node>`.
 
 ## Topology
-```
-      group 1                 group 2                 group 3
-   r11 --- r12 ===========  r21 --- r22            r31 --- r32
-     \     /     (global)     \     /                 \     /
-      r13 ======================================== (global) ...
-                               r23 ============ r32   (one global link per group pair)
+```mermaid
+flowchart LR
+  subgraph G1["Group 1"]
+    direction TB
+    r11["r11 · h11"] --- r12["r12 · h12"]
+    r11 --- r13["r13 · h13"]
+    r12 --- r13
+  end
+  subgraph G2["Group 2"]
+    direction TB
+    r21["r21 · h21"] --- r22["r22 · h22"]
+    r21 --- r23["r23 · h23"]
+    r22 --- r23
+  end
+  subgraph G3["Group 3"]
+    direction TB
+    r31["r31 · h31"] --- r32["r32 · h32"]
+    r31 --- r33["r33 · h33"]
+    r32 --- r33
+  end
+  r12 == "global" === r21
+  r23 == "global" === r32
+  r13 == "global" === r31
 ```
 | Link | Addresses |
 |---|---|

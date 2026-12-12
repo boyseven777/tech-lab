@@ -7,12 +7,28 @@ last_verified: 2026-12-12
 Start: `/fabric-tutor` or `/lab-up cvx-clos3`. ~16 GB RAM (7 VMs × ~1.9 GB), ready in ~3 min. Devices: `lab console <node>` (SSH `cumulus` / `Clab123!`), then `nv show …`, `nv set …`, `nv config apply`, or `sudo vtysh`.
 
 ## Topology
-```
-            spine1 (AS65199)            spine2 (AS65199)
-     swp1..swp5 (unnumbered eBGP: IPv4 + L2VPN-EVPN on one session per link)
-     leaf1      leaf2      leaf3      leaf4      border1
-       \_MLAG(swp3-4)_/      \_EVPN-MH_/            |
-        h1(bond)  h3         h2(bond)  h4          wan1 (FRR, AS65500)
+```mermaid
+flowchart TB
+  subgraph SP["Spines · AS 65199 · unnumbered eBGP (IPv4 + EVPN) to every switch below"]
+    direction LR
+    spine1 ~~~ spine2
+  end
+  subgraph MLAG["MLAG pair"]
+    direction LR
+    leaf1 <-- "peer-link swp3-4" --> leaf2
+  end
+  subgraph MH["EVPN multihoming pair"]
+    direction LR
+    leaf3 ~~~ leaf4
+  end
+  SP --- MLAG
+  SP --- MH
+  SP --- border1
+  MLAG -- "bond" --- h1
+  leaf1 --- h3
+  MH -- "bond" --- h2
+  leaf4 --- h4
+  border1 -- "swp3" --- wan1["wan1 · FRR · AS 65500"]
 ```
 | Node | ASN | Loopback | Ports |
 |---|---|---|---|

@@ -7,12 +7,32 @@ last_verified: 2026-12-12
 Start: `/fabric-tutor` or `/lab-up ceos-rail`. ~40 GB RAM, ready in ~4 min (40 containers, 256 links). Devices: `lab console <node>`.
 
 ## Topology
-```
-   spine1  spine2  spine3  spine4  spine5  spine6  spine7  spine8          (AS 65000, unnumbered to every leaf)
-      \______\_______\_______\__ full mesh __/_______/_______/______/
-   SU1: s1r1 s1r2 ... s1r8                SU2: s2r1 s2r2 ... s2r8          (rail leaf s<su>r<k>, AS 651<su><k>)
-         |  each leaf Et1-8 -> NIC k of servers 1-8 of its SU
-   g11..g18 (8 NICs each)                  g21..g28 (8 NICs each)          (GPU-server stand-ins)
+```mermaid
+flowchart TB
+  subgraph SP["Spines · AS 65000 · unnumbered to every rail leaf"]
+    direction LR
+    spine1 ~~~ spine2 ~~~ spine3 ~~~ spine4 ~~~ spine5 ~~~ spine6 ~~~ spine7 ~~~ spine8
+  end
+  subgraph SU1L["SU1 rail leaves · AS 6511k"]
+    direction LR
+    s1r1 ~~~ s1r2 ~~~ s1r3 ~~~ s1rx["s1r4 … s1r8"]
+  end
+  subgraph SU2L["SU2 rail leaves · AS 6512k"]
+    direction LR
+    s2r1 ~~~ s2r2 ~~~ s2r3 ~~~ s2rx["s2r4 … s2r8"]
+  end
+  subgraph SU1G["SU1 GPU servers · 8 NICs each"]
+    direction LR
+    g11 ~~~ g12 ~~~ g1x["g13 … g18"]
+  end
+  subgraph SU2G["SU2 GPU servers · 8 NICs each"]
+    direction LR
+    g21 ~~~ g22 ~~~ g2x["g23 … g28"]
+  end
+  SP --- SU1L
+  SP --- SU2L
+  SU1L -- "rail k ↔ NIC k of every server" --- SU1G
+  SU2L -- "rail k ↔ NIC k of every server" --- SU2G
 ```
 | Item | Value |
 |---|---|
