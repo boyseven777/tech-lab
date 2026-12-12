@@ -1,6 +1,6 @@
 # Handoff: leaf-spine lab catalog build (in progress)
 
-Last updated: 2026-12-12 20:15 HKT, by Claude Opus 5.5 (session `f4a54457`).
+Last updated: 2026-12-12 21:05 HKT, by Claude Opus 5.5 (session `f4a54457`).
 
 This file is for any agent picking up the build. Read these first: `../AGENTS.md`, [PLAN.md](PLAN.md) (decisions, catalog, live build-status table, to-dos), [LAB-QUIRKS.md](LAB-QUIRKS.md) (every workaround) and [README.md](README.md) (how the tutor and the `lab` CLI work).
 
@@ -31,16 +31,14 @@ This file is for any agent picking up the build. Read these first: `../AGENTS.md
 
 | Lab | State | Next action |
 |---|---|---|
-| `ceos-clos3`, `ceos-dci`, `ceos-rail`, `ceos-dragonfly` | ✅ verified | Committed |
-| `cvx-clos3` | Fixed and tested live (20:00): `mtu-spine2` breaks a new check (8900-byte DF ping sourced on each spine), and `vni-leaf3` now applies (unset the old VNI first; it was NVUE-invalid) and recovers | Re-verify running (chain started 20:03) |
-| `ceos-clos5` | Fixed and tested live: fault `nhu-missing-ss` replaced by `extcomm-ss` (LAB-QUIRKS A17: cEOS keeps the EVPN next hop on eBGP anyway). Breaks 6 checks and recovers | Re-verify queued in the same chain |
-| `cvx-ai-pod` | Fixed: the jumbo check runs `ip route flush cache` first. The stale host PMTU was proven in a netns test (LAB-QUIRKS L5) | Re-verify queued in the same chain |
+| `ceos-clos3`, `ceos-dci`, `ceos-rail`, `ceos-dragonfly`, `cvx-clos3`, `ceos-clos5` | ✅ verified (6 of 12) | Committed (last: `61f8fd7`) |
+| `cvx-ai-pod` | The PMTU fix worked (mtu-ss3 recovers). `roce-off-s1r3` then broke no check: its earlier failure was only the stale PMTU, and check 05 sampled 7 switches without s1r3. Check 05 now covers all 16 compute switches | Re-verify running (started 21:00; about 30 min) |
 | `n9k-clos` | Generator and configs only; never deployed; RAM_GB=55 | Deploy after the chain ends (one lab at a time) |
 | `n9k-multisite`, `cvx-clos5`, `mv-interop`, `mv-dci` | Not started | Build from the PLAN.md catalog |
 | Add-ons `telemetry`, `automation` | Written; `cmd_attach` fixed; untested | `lab attach <addon>` on a running lab |
 | Add-on `ztp` | Not started | — |
 
-Chain progress: `cat ~/clab-runs/verify-chain.status`. Results: `grep '^###' ~/clab-runs/verify-logs/verify-<lab>.out`. Expected end: about 21:20 HKT.
+Chain progress: `cat ~/clab-runs/verify-chain.status`. Results: `grep '^###' ~/clab-runs/verify-logs/verify-<lab>.out`. 
 
 ## Detached verify chain (running unattended)
 
@@ -59,7 +57,7 @@ What to do next: commit every lab whose verify shows all PASS, together with the
 
 - `nv config show -o yaml` exports `hashed-password: '*'` for user `cumulus`, which locks SSH when the config is re-applied.
 - The line was removed from `cvx-clos3/configs/solution/*.yaml` and `cvx-ai-pod/configs/solution/*.yaml`.
-- The export paths now drop it: `common/lib.sh` (`export_config`, used by pause) and `common/cvx-build-solution.sh`.
+- The export paths now drop it: `common/lib.sh` (`export_config`, used by pause).
 
 ## Open to-dos (also in PLAN.md)
 
@@ -73,4 +71,4 @@ What to do next: commit every lab whose verify shows all PASS, together with the
 
 ## Uncommitted work on this machine
 
-Unverified labs are deliberately not committed. They exist only in this working tree on `win11-workstation`: `ceos-clos5/`, `cvx-clos3/`, `cvx-ai-pod/`, `n9k-clos/`, `common/addons/` and `common/cvx-build-solution.sh`. An agent on another machine won't see them.
+Unverified labs are deliberately not committed. They exist only in this working tree on `win11-workstation`: `cvx-ai-pod/`, `n9k-clos/`, `common/addons/`. An agent on another machine won't see them.

@@ -78,12 +78,12 @@ status: approved — build in progress (hand over only when the whole catalog is
 | Lab | Built | Dev checks | `verify-lab.sh` | Committed |
 |---|---|---|---|---|
 | `ceos-clos3` | ✅ | ✅ 30/30 | ✅ all steps (start, solution, 7 faults, pause/resume) | ✅ `d2217e3` |
-| `ceos-clos5` | ✅ | ✅ | ⚠️ all pass except fault nhu-missing-ss (breaks no check) | — |
+| `ceos-clos5` | ✅ | ✅ | ✅ all steps (start, solution, 4 faults, pause/resume) | ✅ |
 | `ceos-dci` | ✅ | ✅ | ✅ all steps (start, solution, 4 faults, pause/resume) | ✅ |
-| `cvx-clos3` | ✅ | ✅ 31/31 | ⚠️ all pass except faults mtu-spine2, vni-leaf3 (break no check) | — |
+| `cvx-clos3` | ✅ | ✅ 31/31 | ✅ all steps (start, solution, 4 faults, pause/resume) | ✅ |
 | `ceos-rail` | ✅ | ✅ (ECMP entropy 8/8 uplinks) | ✅ all steps (start, solution, 4 faults, pause/resume) | ✅ |
 | `ceos-dragonfly` | ✅ | ✅ 17/17 | ✅ all steps (start, solution, 3 faults, pause/resume) | ✅ |
-| `cvx-ai-pod` | ✅ | ✅ 29/29 | ⚠️ mtu-ss3, roce-off-s1r3 don't recover (8900-byte ping), likely the host PMTU cache | — |
+| `cvx-ai-pod` | ✅ | ✅ 29/29 | re-verify running (check 05 now covers every compute switch) | — |
 | `n9k-clos` | ✅ gen (configs untested on a live N9Kv) | needs ~55 GB: deploy after the verify queue finishes | — | — |
 | `cvx-clos5`, `n9k-multisite`, `mv-interop`, `mv-dci` | — | — | — | — |
 | add-on `telemetry` | attach.sh + dashboard written, images pulled | untested | — | — |
