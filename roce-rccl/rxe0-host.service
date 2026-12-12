@@ -1,0 +1,18 @@
+# Reference copy — live Proxmox host mirror is in ../home-infra/scripts/lab/rxe0-host.service
+# Soft-RoCE on a Proxmox host: rxe0 on vmbr0 at boot, for the RCCL/RDMA lab CTs 311 (node2) / 312 (node0) in the host netns.
+# Install: /etc/systemd/system/rxe0.service ; systemctl daemon-reload ; systemctl enable --now rxe0
+[Unit]
+Description=Soft-RoCE device rxe0 on vmbr0 (RDMA lab)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStartPre=/usr/sbin/modprobe rdma_rxe
+ExecStartPre=/usr/sbin/modprobe rdma_ucm
+ExecStart=/bin/sh -c '/usr/bin/rdma link show rxe0/1 >/dev/null 2>&1 || /usr/bin/rdma link add rxe0 type rxe netdev vmbr0'
+ExecStop=/usr/bin/rdma link delete rxe0
+
+[Install]
+WantedBy=multi-user.target

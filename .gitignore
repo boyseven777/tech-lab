@@ -1,0 +1,33 @@
+# Virtual switch / OS images (never commit binaries)
+images/*
+!images/README.md
+*.tar
+*.tar.xz
+*.tar.gz
+*.tgz
+*.qcow2
+*.vmdk
+*.vdi
+*.ova
+*.ovf
+*.img
+*.iso
+*.box
+
+# Containerlab runtime output & backups
+clab-*/
+.clab.yml.bak
+*.clab.yml.bak
+ansible-inventory.yml
+topology-data.json
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+__pycache__/
+*.pyc
+.venv/
