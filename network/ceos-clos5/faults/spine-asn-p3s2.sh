@@ -1,0 +1,4 @@
+# symptom: pod3 leaves keep only one path to the rest of the fabric and p3s2 shows its leaf sessions down
+# reveal: p3s2 neighbor interface Ethernet3-6 remote-as changed to 65399 - the leaves' real ASNs no longer match (OPEN rejected)
+apply()  { cfg p3s2 <<<$'router bgp 65300\n   neighbor interface Ethernet3 peer-group LEAFS remote-as 65399\n   neighbor interface Ethernet4 peer-group LEAFS remote-as 65399\n   neighbor interface Ethernet5 peer-group LEAFS remote-as 65399\n   neighbor interface Ethernet6 peer-group LEAFS remote-as 65399'; }
+revert() { cfg p3s2 <<<$'router bgp 65300\n   neighbor interface Ethernet3 peer-group LEAFS remote-as 65301\n   neighbor interface Ethernet4 peer-group LEAFS remote-as 65302\n   neighbor interface Ethernet5 peer-group LEAFS remote-as 65303\n   neighbor interface Ethernet6 peer-group LEAFS remote-as 65304'; }
