@@ -1,6 +1,6 @@
 # Handoff: leaf-spine lab catalog build (in progress)
 
-Last updated: 2026-12-12 17:50 HKT, by Claude Opus 5.5 (session `f4a54457`).
+Last updated: 2026-12-12 18:00 HKT, by Claude Opus 5.5 (session `f4a54457`).
 
 This file is for any agent picking up the build. Read these first: `../AGENTS.md`, [PLAN.md](PLAN.md) (decisions, catalog, live build-status table, to-dos), [LAB-QUIRKS.md](LAB-QUIRKS.md) (every workaround) and [README.md](README.md) (how the tutor and the `lab` CLI work).
 
@@ -33,7 +33,7 @@ This file is for any agent picking up the build. Read these first: `../AGENTS.md
 |---|---|---|
 | `ceos-clos3` | ✅ all steps | Committed `d2217e3` |
 | `ceos-dci` | ✅ all steps (start 79 s, solution 126 s, 4 faults, pause/resume) | Committed together with this file |
-| `ceos-clos5` | ⚠️ start, solution and pause/resume pass. 3 faults break **no** check: `ipv6-off-p2l3`, `nhu-missing-ss1`, `spine-asn-p3s2` | See "Fix ceos-clos5" below |
+| `ceos-clos5` | ⚠️ was: 3 faults broke no check. Checks and faults are now fixed (see below) | Re-verify |
 | `cvx-clos3` | ❌ "solution converges" failed with 0/N on every SSH check. **Root cause found and fixed** (quirk C11) | Re-verify |
 | `ceos-rail` | Queued in background run `bapsep3df` after cvx-clos3 (about 30–40 min) | Read `/tmp/verify-ceos-rail.out`. If the run died, re-run verify |
 | `ceos-dragonfly` | Dev checks 17/17, never verified | Run verify |
@@ -43,15 +43,29 @@ This file is for any agent picking up the build. Read these first: `../AGENTS.md
 | Add-ons `telemetry`, `automation` | Written, untested | Test with `lab attach <addon>` after fixing to-do 1 |
 | Add-on `ztp` | Not started | — |
 
-## Fix ceos-clos5 (3 weak faults)
+## ceos-clos5 fault fixes (done 17:58, not yet verified live)
 
-| Fault | Likely reason no check fails | Suggested fix |
-|---|---|---|
-| `ipv6-off-p2l3` | No check covers pod-2 leaf3 (p2l3) | Add a check: p2l3 unnumbered sessions to both spines are up, or loopback reachability from another pod |
-| `nhu-missing-ss1` | Missing next-hop-unchanged on super-spine 1 doesn't break reachability after convergence | Check the EVPN/BGP next-hop seen on a remote-pod leaf (it must be the originating VTEP Lo1), or pick a different fault |
-| `spine-asn-p3s2` | Check 01 tests spine p3s1, not p3s2 | Extend check 01 to every spine, or point the fault at p3s1 |
+| Change | Why |
+|---|---|
+| Check 01 now covers all 6 pod spines (was p1s1, p2s2, p3s1) | Catches `spine-asn-p3s2` |
+| Check 03 adds a ping from h11 to h23 (p2l3) | Catches `ipv6-off-p2l3` |
+| `ipv6-off-p2l3` also removes `ip routing ipv6 interfaces` | `no ipv6 enable` alone left the sessions up |
+| `nhu-missing-ss1` is renamed `nhu-missing-ss` and now hits both super-spines | With one super-spine broken, the other still delivered the correct next hop; the IMET next-hop check now fails |
 
-The rule (from verify-lab.sh) is that each fault must make at least one check fail and then recover after `--reveal`.
+Next: `verify-lab.sh ceos-clos5`. If `ipv6-off-p2l3` still breaks nothing, replace it with a fault that does.
+
+## Detached verify chain (running unattended)
+
+`common/verify-chain.sh` was started with `setsid nohup` inside the distro. It waits for the current queue (cvx-clos3, then ceos-rail) to finish, then verifies **cvx-clos3 → ceos-clos5 → ceos-dragonfly → cvx-ai-pod**. The run doesn't depend on any Claude session.
+
+| Item | Where |
+|---|---|
+| Progress | `cat ~/clab-runs/verify-chain.status` (one `<lab> exit=N` line per lab, then `chain done`) |
+| Per-step results | `grep '^###' ~/clab-runs/verify-logs/verify-<lab>.out` |
+| Still running? | `pgrep -af '[v]erify-'` |
+| Expected end | About 21:00 HKT on 2026-12-12 |
+
+What to do next: commit every lab whose verify shows all PASS, together with the PLAN.md table. Then work on whatever failed, then `n9k-clos`.
 
 ## C11 fix (done, not yet verified live)
 
