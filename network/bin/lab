@@ -3,6 +3,8 @@
 #   lab list
 #   lab up <lab> [--start|--resume|--solution] [--with telemetry,automation,ztp]
 #   lab pause [--discard]          save configs -> notes/progress/work/<lab>/, destroy
+#   lab hold                       short break: save configs, then freeze the lab in place (RAM stays in use)
+#   lab unhold                     thaw a held lab (seconds; BGP/BFD reconverge in about a minute)
 #   lab status
 #   lab exec <node> <command...>   operational command on any node (any vendor)
 #   lab console <node>             interactive CLI/shell on a node (needs a real terminal)
@@ -30,7 +32,7 @@ images_of() { grep -hE '^\s*image:' "$NET_DIR/$1/topo.clab.yml" | awk '{print $2
 
 preflight() {
   local l=$1 a; a=$(active_lab || true)
-  if [[ -n $a ]]; then info "lab '$a' is running — run 'lab pause' first"; exit 3; fi
+  if [[ -n $a ]]; then info "lab '$a' is running$([[ -f $RUNS_DIR/.held ]] && echo ' (held)') — run 'lab pause' first"; exit 3; fi
   local avail; avail=$(free -g | awk '/^Mem:/{print $7}')
   (( avail >= RAM_GB + 4 )) || die "need ~$((RAM_GB+4)) GB free, have ${avail} GB"
   local missing=0
@@ -120,17 +122,46 @@ cmd_up() {
   cmd_status
 }
 
+save_configs() {
+  local l=$1; mkdir -p "$WORK_DIR/$l"
+  for n in $(lab_nodes "$l"); do
+    local ext=cfg; [[ $(node_kind "$n") == nvidia_cumulusvx ]] && ext=yaml
+    if export_config "$n" >"$WORK_DIR/$l/$n.$ext.tmp" 2>/dev/null; then mv "$WORK_DIR/$l/$n.$ext.tmp" "$WORK_DIR/$l/$n.$ext"
+    else rm -f "$WORK_DIR/$l/$n.$ext.tmp"; fi
+  done
+  info "saved configs -> notes/progress/work/$l/"
+}
+
+# Held = every container of the lab (and its add-ons) frozen with `docker pause`. The keepalive stays on:
+# if WSL shut down, the frozen lab would die with it.
+HELD_FILE="$RUNS_DIR/.held"
+lab_containers() { docker ps -a --filter "label=containerlab=$1" -q; docker ps -a --filter "label=lab-addon-of=$1" -q; }
+not_held() { [[ ! -f $HELD_FILE ]] || die "lab '$(cat "$HELD_FILE")' is held (frozen) - run 'lab unhold' first"; }
+
+cmd_hold() {
+  local l; l=$(active_lab) || die "no lab running"; [[ ! -f $HELD_FILE ]] || die "lab $l is already held"
+  save_configs "$l"
+  # shellcheck disable=SC2046
+  docker pause $(lab_containers "$l") >/dev/null
+  echo "$l" >"$HELD_FILE"; keepalive_start
+  info "lab $l held: frozen in place, RAM still in use. 'lab unhold' to continue, 'lab pause' to free the RAM"
+  info "configs were saved; a reboot or 'wsl --shutdown' loses only what changed after this point"
+}
+
+cmd_unhold() {
+  [[ -f $HELD_FILE ]] || die "no lab is held"
+  local l; l=$(cat "$HELD_FILE")
+  # shellcheck disable=SC2046
+  docker unpause $(docker ps --filter "status=paused" --filter "label=containerlab=$l" -q) \
+    $(docker ps --filter "status=paused" --filter "label=lab-addon-of=$l" -q) >/dev/null 2>&1 || true
+  rm -f "$HELD_FILE"
+  info "lab $l unheld: timers jumped while frozen, so BGP/BFD/LACP reconverge in about a minute (lab check all to confirm)"
+}
+
 cmd_pause() {
   local l; l=$(active_lab) || die "no lab running"; local discard=${1:-}
-  if [[ $discard != --discard ]]; then
-    mkdir -p "$WORK_DIR/$l"
-    for n in $(lab_nodes "$l"); do
-      local ext=cfg; [[ $(node_kind "$n") == nvidia_cumulusvx ]] && ext=yaml
-      if export_config "$n" >"$WORK_DIR/$l/$n.$ext.tmp" 2>/dev/null; then mv "$WORK_DIR/$l/$n.$ext.tmp" "$WORK_DIR/$l/$n.$ext"
-      else rm -f "$WORK_DIR/$l/$n.$ext.tmp"; fi
-    done
-    info "saved configs -> notes/progress/work/$l/"
-  fi
+  [[ -f $HELD_FILE ]] && cmd_unhold
+  [[ $discard != --discard ]] && save_configs "$l"
   for a in $(docker ps --filter "label=lab-addon-of=$l" --format '{{.Label "containerlab"}}' | sort -u); do
     containerlab destroy --name "$a" --cleanup >/dev/null 2>&1 || true; done
   ( cd "$RUNS_DIR/$l" && containerlab destroy -t topo.clab.yml --cleanup ) >/dev/null 2>&1
@@ -142,11 +173,11 @@ cmd_pause() {
 cmd_status() {
   local l; l=$(active_lab || true)
   if [[ -z $l ]]; then echo "no lab running"; else
-    echo "active lab: $l"; ( cd "$RUNS_DIR/$l" && containerlab inspect -t topo.clab.yml 2>/dev/null ); fi
+    echo "active lab: $l$([[ -f $RUNS_DIR/.held ]] && echo ' (HELD: frozen - lab unhold)')"; ( cd "$RUNS_DIR/$l" && containerlab inspect -t topo.clab.yml 2>/dev/null ); fi
   free -g | awk '/^Mem:/{printf "RAM: %s GB used / %s GB total, %s GB available\n",$3,$2,$7}'
 }
 
-cmd_exec() { local n=${1:?node}; shift; active_lab >/dev/null || die "no lab running"; cli "$n" "$*"; }
+cmd_exec() { local n=${1:?node}; shift; active_lab >/dev/null || die "no lab running"; not_held; cli "$n" "$*"; }
 
 cmd_console() { # interactive session on a node (run from a real terminal: wsl -d Containerlab, then `lab console leaf1`)
   local n=${1:?node} c; active_lab >/dev/null || die "no lab running"; c=$(cname "$n")
@@ -201,9 +232,11 @@ case ${1:-} in
   pause) shift; cmd_pause "$@" ;;
   status) shift; cmd_status ;;
   exec) shift; cmd_exec "$@" ;;
-  console) shift; cmd_console "$@" ;;
-  check) shift; cmd_check "$@" ;;
-  fault) shift; cmd_fault "$@" ;;
-  attach) shift; cmd_attach "$@" ;;
-  *) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  check) shift; not_held; cmd_check "$@" ;;
+  fault) shift; not_held; cmd_fault "$@" ;;
+  attach) shift; not_held; cmd_attach "$@" ;;
+  console) shift; not_held; cmd_console "$@" ;;
+  hold) shift; cmd_hold ;;
+  unhold) shift; cmd_unhold ;;
+  *) sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

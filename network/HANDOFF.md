@@ -1,6 +1,6 @@
-# Handoff: leaf-spine lab catalog build (in progress)
+# Handoff: leaf-spine lab catalog build (complete)
 
-Last updated: 2026-12-13 08:25 HKT, by Claude Opus 5.5 (session `f4a54457`).
+Last updated: 2026-12-13 19:10 HKT, by Claude Opus 5.5 (session `f4a54457`).
 
 This file is for any agent picking up the build. Read these first: `../AGENTS.md`, [PLAN.md](PLAN.md) (decisions, catalog, live build-status table, to-dos), [LAB-QUIRKS.md](LAB-QUIRKS.md) (every workaround) and [README.md](README.md) (how the tutor and the `lab` CLI work).
 
@@ -14,6 +14,7 @@ This file is for any agent picking up the build. Read these first: `../AGENTS.md
 | Never commit images | No `.tar`, `.qcow2`, or `clab-*/`. Images live in `~/clab-images` inside the distro |
 | Tutor always asks the vendor | Don't add a "default vendor" |
 | Look and UI | Keep the Skins mod. Don't add UI mods |
+| When everything is done | Owner asked (2026-12-13): put the PC to sleep after the last commit (`rundll32.exe powrprof.dll,SetSuspendState 0,1,0` from PowerShell) |
 
 ## Where things run
 
@@ -29,44 +30,24 @@ This file is for any agent picking up the build. Read these first: `../AGENTS.md
 
 ## Status per lab
 
-| Lab | State | Next action |
-|---|---|---|
-| `ceos-clos3`, `ceos-dci`, `ceos-rail`, `ceos-dragonfly`, `cvx-clos3`, `ceos-clos5`, `cvx-ai-pod`, `n9k-clos`, `cvx-clos5` | ✅ verified (9 of 12) | Committed (last: `61f8fd7`) |
-| `n9k-multisite`, `mv-interop`, `mv-dci` | Not started | Build from the PLAN.md catalog |
-| Add-ons `telemetry`, `automation` | Written; `cmd_attach` fixed; untested | `lab attach <addon>` on a running lab |
-| Add-on `ztp` | Not started | — |
+Owner rule (2026-12-13): **scaffold start configs by level** (PLAN.md "Scaffolding by level"). Basic labs from scratch, harder labs pre-build the prerequisite layers. `verify-lab.sh` checks that the start state leaves work for the learner.
 
-Chain progress: `cat ~/clab-runs/verify-chain.status`. Results: `grep '^###' ~/clab-runs/verify-logs/verify-<lab>.out`. 
-
-## Detached verify chain (running unattended)
-
-`common/verify-chain.sh` was started with `setsid nohup` inside the distro. It started at 18:28 HKT (after the first queue ended) and verifies **cvx-clos3 → ceos-clos5 → ceos-dragonfly → cvx-ai-pod**. The run doesn't depend on any Claude session.
-
-| Item | Where |
+| Item | State |
 |---|---|
-| Progress | `cat ~/clab-runs/verify-chain.status` (one `<lab> exit=N` line per lab, then `chain done`) |
-| Per-step results | `grep '^###' ~/clab-runs/verify-logs/verify-<lab>.out` |
-| Still running? | `pgrep -af '[v]erify-'` |
-| Expected end | About 21:00 HKT on 2026-12-12 |
+| All 12 labs | ✅ verified with `verify-lab.sh` (start, start state, solution, every fault, pause/resume) and committed. Per-lab results: PLAN.md build-status table |
+| Add-ons `telemetry`, `automation`, `ztp` | ✅ tested on `mv-dci` (cEOS + N9Kv); `ztp` is level P by design |
+| `lab hold` / `lab unhold` | ✅ new (owner request 2026-12-13): freeze a lab for a short break. Tested on `mv-dci`: hold 8 s, unhold 0 s, all checks pass 66 s later |
 
-What to do next: commit every lab whose verify shows all PASS, together with the PLAN.md table. Then work on whatever failed, then `n9k-clos`.
+## Re-verifying a lab
 
-## C11 fix (done, not yet verified live)
-
-- `nv config show -o yaml` exports `hashed-password: '*'` for user `cumulus`, which locks SSH when the config is re-applied.
-- The line was removed from `cvx-clos3/configs/solution/*.yaml` and `cvx-ai-pod/configs/solution/*.yaml`.
-- The export paths now drop it: `common/lib.sh` (`export_config`, used by pause).
+`common/verify-chain.sh <labs…>` runs `verify-lab.sh` for each lab, one after another. It waits until no other verify is active. Start it detached inside the distro (`setsid nohup bash …/verify-chain.sh <lab> >/dev/null 2>&1 </dev/null &`). Progress: `cat ~/clab-runs/verify-chain.status`; steps: `grep '^###' /tmp/verify-<lab>.out`. `verify-lab.sh` refuses to run if the learner has saved work for that lab in `notes/progress/work/<lab>/`.
 
 ## Open to-dos (also in PLAN.md)
 
 | # | To-do |
 |---|---|
-| 1 | `bin/lab` `cmd_attach`: run `bash ./attach.sh` (rsync drops +x). Edit only while no verify run is using `bin/lab` |
-| 2 | `curriculum.md`: ECMP entropy = H on cEOS, MACsec = C on cEOS only, Dragonfly = H |
-| 3 | `n9k-clos`: README, TUTOR, checks and faults after the first live deploy |
-| 4 | After each verify: update the PLAN.md build-status table and LAB-QUIRKS.md, then commit |
-| 5 | Final handover to the owner only when every lab passes verification |
+| 1 | Any change to a lab: rerun its `verify-lab.sh`, update PLAN.md and LAB-QUIRKS.md, then commit |
 
 ## Uncommitted work on this machine
 
-Unverified labs are deliberately not committed. They exist only in this working tree on `win11-workstation`: `common/addons/`. An agent on another machine won't see them.
+None: everything is committed and pushed.

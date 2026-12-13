@@ -1,0 +1,18 @@
+# ansible-playbook -i inventory.yml eos-descriptions.yml --check --diff   (then without --check)
+# IaC example: interface descriptions from LLDP on every cEOS node.
+- name: Descriptions from LLDP (Arista EOS)
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Skip non-EOS
+      ansible.builtin.meta: end_host
+      when: ansible_network_os | default('') != 'arista.eos.eos'
+    - name: LLDP neighbors
+      arista.eos.eos_command: { commands: [ { command: "show lldp neighbors", output: json } ] }
+      register: lldp
+    - name: Set descriptions
+      arista.eos.eos_config:
+        parents: "interface {{ item.port }}"
+        lines: [ "description to {{ item.neighborDevice }} {{ item.neighborPort }}" ]
+      loop: "{{ lldp.stdout[0].lldpNeighbors | selectattr('port', 'match', 'Ethernet') | list }}"
+      loop_control: { label: "{{ item.port }}" }

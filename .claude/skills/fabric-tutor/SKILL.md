@@ -42,6 +42,8 @@ From here on, follow the socratic-tutor skill's rules (one question at a time, s
 | Says | Do |
 |---|---|
 | `pause` / `pause the session` | `lab-pause` skill → write progress (§6) → commit + push |
+| `hold` / `short break` / `back in 10` | `network/bin/wlab hold` (saves configs, freezes the lab; RAM stays in use). Best for N9Kv labs, where a re-boot costs 8–15 min. Mention that a reboot or `wsl --shutdown` loses the frozen lab (saved configs survive) |
+| `I'm back` / `unhold` (lab held) | `network/bin/wlab unhold`, wait ~1 min, `lab-check all` quietly before continuing |
 | `switch to <vendor>` / `switch lab to <lab>` | `lab-pause` (keeps work) → `lab-up <other>` |
 | `check my work` | `lab-check` for the current task |
 | `give me a fault` / `reveal` | `lab-fault` random / `lab-fault --reveal` |

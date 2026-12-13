@@ -54,11 +54,11 @@ Vendor columns come from the probes in [`common/probe/`](common/probe/) — re-r
 | Dragonfly (all-to-all groups, global links, OSPF areas) | H | not built (RAM) | not built | `ceos-dragonfly` |
 | RoCEv2 traffic emulation | H (`roce-gen` UDP/4791 + DSCP from labhost) | H | H | rail labs |
 | Packet spraying / flowlet, INT, deep buffers | T | T | T | theory |
-| gNMI streaming | H | H (`feature grpc`) | ✗ (no gNMI server) → OpenTelemetry H* | add-on `telemetry` |
+| gNMI streaming | H (OpenConfig) | H (`feature grpc`, native DME paths: no OpenConfig models on the lite image) | ✗ (no gNMI server) → OpenTelemetry H* | add-on `telemetry` |
 | Ansible | H (`arista.eos`) | H (`cisco.nxos`) | H (`nvidia.nvue`) | add-on `automation` |
 | Terraform | T | P (NX-API provider) | T | add-on `automation` |
 | Batfish / SuzieQ | H* | H* | H* | add-on `automation` |
-| ZTP / POAP | P (`zerotouch` CLI present) | P (`boot poap enable` accepted) | P | add-on `ztp` |
+| ZTP / POAP | P (add-on `ztp`: DHCP option 67 + HTTP config fetch work; a full ZTP boot is not run) | P (`boot poap enable` accepted; the VM's mgmt is NATed, no DHCP from the lab) | P | add-on `ztp` |
 | VXLAN ping / NGOAM | P | C→H* (`feature ngoam`) | P | `n9k-clos` |
 | PTP | C | T | C | theory |
 

@@ -7,7 +7,7 @@ description: Pause the running Containerlab lab - save every device's running co
 
 | Step | Do |
 |---|---|
-| 1 | `network/bin/wlab status`. No lab running → say so and stop. |
+| 1 | `network/bin/wlab status`. No lab running → say so and stop. Owner wants only a short break (and the lab is N9Kv-heavy) → offer `network/bin/wlab hold` instead: configs saved, lab frozen, back in seconds with `wlab unhold` (RAM stays in use; a held lab is still "running" for `lab up`). `wlab pause` on a held lab thaws it first. |
 | 2 | `--discard` (or owner said "discard my changes") → confirm once, then `network/bin/wlab pause --discard`. Otherwise `network/bin/wlab pause` (saves configs first). |
 | 3 | List what was saved: `git status --short notes/progress/work/`. Linux host changes are not saved (hosts are fixed infrastructure). |
 | 4 | Commit + push: `git pull --rebase`, `git add notes/progress/`, message `Lab pause: <lab> work saved`, repo-local author, your Co-Authored-By trailer (AGENTS.md rules 6–7). |

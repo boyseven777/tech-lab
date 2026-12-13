@@ -1,0 +1,101 @@
+{
+  "title": "Fabric telemetry",
+  "uid": "fabric-telemetry",
+  "schemaVersion": 39,
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "refresh": "10s",
+  "panels": [
+    {
+      "type": "stat",
+      "title": "BGP sessions ESTABLISHED",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 5
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum({__name__=~\".*(session_state|operSt)\"})"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "title": "BGP neighbors not ESTABLISHED",
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 18,
+        "h": 5
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{__name__=~\".*(session_state|operSt)\"} == 0",
+          "instant": true,
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Interface out bits/s (top 15)",
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 24,
+        "h": 10
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prom"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bps"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "topk(15, 8 * rate({__name__=~\".*(state_counters_out_octets|dbgIfOut_items_octets)\"}[1m]))",
+          "legendFormat": "{{source}} {{interface_name}}"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Interface in discards / errors per second",
+      "gridPos": {
+        "x": 0,
+        "y": 15,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate({__name__=~\".*(state_counters_in_(discards|errors)|dbgIfIn_items_(discards|errors))\"}[1m]) > 0",
+          "legendFormat": "{{source}} {{interface_name}} {{__name__}}"
+        }
+      ]
+    }
+  ]
+}

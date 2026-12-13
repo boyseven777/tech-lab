@@ -68,6 +68,7 @@ Domains: `topology · underlay · overlay · redundancy · security · dci · qo
 |---|---|
 | `/lab-up <lab> [--start\|--resume\|--solution] [--with telemetry,automation,ztp]` | Deploy. Default: `--resume` if you have saved work for that lab, else `--start` (blank: hostname + mgmt only) |
 | `/lab-pause [--discard]` | Save running configs → `notes/progress/work/<lab>/`, destroy, commit. `--discard` skips the save |
+| `lab hold` / `lab unhold` | Short break: save configs, then freeze the lab in place (`docker pause`); `unhold` thaws it in seconds, BGP/BFD reconverge in ~1 min. RAM stays in use and a reboot loses the frozen lab, so use `pause` for overnight |
 | `/lab-check <task-id>` | Run the checks for a task, show pass/fail with the evidence |
 | `/lab-fault [<id>\|random] [--reveal]` | Inject a break-fix fault / reveal it |
 | `/lab-up --list` | Catalog with RAM, node counts, and which domains each lab covers |
@@ -79,6 +80,7 @@ lab up ceos-clos3 --start
 lab console leaf1              # interactive device CLI (needs a real terminal)
 lab exec leaf1 "show mlag"     # one-off command, any vendor
 lab check all
+lab hold                       # short break: freeze in place (lab unhold to continue)
 lab pause
 network/bin/wlab status        # same CLI from Windows / Claude Code
 ```

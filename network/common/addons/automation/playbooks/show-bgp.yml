@@ -1,0 +1,21 @@
+# ansible-playbook -i inventory.yml show-bgp.yml   (inside the labauto container: /work)
+# Read-only: BGP summary from every switch, any vendor.
+- name: BGP summary per vendor
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: EOS
+      when: ansible_network_os | default('') == 'arista.eos.eos'
+      arista.eos.eos_command: { commands: [ "show ip bgp summary" ] }
+      register: eos
+    - name: NX-OS
+      when: ansible_network_os | default('') == 'cisco.nxos.nxos'
+      cisco.nxos.nxos_command: { commands: [ "show bgp ipv4 unicast summary" ] }
+      register: nxos
+    - name: Cumulus (NVUE host, plain SSH)
+      when: ansible_network_os | default('') == 'nvidia.nvue.nvue' or 'cumulus' in (ansible_user | default(''))
+      ansible.builtin.raw: sudo vtysh -c "show bgp ipv4 unicast summary"
+      register: cvx
+    - name: Print
+      ansible.builtin.debug:
+        msg: "{{ (eos.stdout_lines | default([])) + (nxos.stdout_lines | default([])) + (cvx.stdout_lines | default([])) }}"

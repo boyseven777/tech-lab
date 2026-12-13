@@ -106,9 +106,9 @@ Basic labs start from scratch. The harder the lab, the more prerequisite layers 
 | `n9k-multisite` | ✅ | ✅ 30/30 | ✅ all steps (start, solution, 4 faults, pause/resume) | ✅ |
 | `mv-dci` | ✅ | ✅ 24/24 | ✅ all steps (start, solution, 4 faults, pause/resume) | ✅ |
 | `mv-interop` | ✅ | ✅ 21/21 | ✅ all steps (start, solution, 4 faults, pause/resume) | ✅ |
-| add-on `telemetry` | attach.sh + dashboard written, images pulled | untested | — | — |
-| add-on `automation` | attach.sh, `labauto:latest` built (ansible-core 2.18, arista.eos / cisco.nxos / nvidia.nvue), playbooks, Batfish script | untested | — | — |
-| add-on `ztp` | — | — | — | — |
+| add-on `telemetry` | ✅ gnmic → Prometheus → Grafana | ✅ on `mv-dci`: BGP state + interface counters from all 3 cEOS (OpenConfig) and 3 N9Kv (native DME, `feature grpc` set at attach) | n/a (add-on) | ✅ |
+| add-on `automation` | ✅ labauto (Ansible) + Batfish + SuzieQ | ✅ on `mv-dci`: Ansible 6/6 switches (EOS + NX-OS), Batfish parses both vendors (A21 limit), SuzieQ polls both, GUI up | n/a (add-on) | ✅ |
+| add-on `ztp` | ✅ dnsmasq (cEOS reservations + option 67) + HTTP golden configs | ✅ on `mv-dci`: DHCP offer carries the bootfile URL, cEOS fetches its config over VRF MGMT (level P: vrnetlab VMs can't DHCP on the lab mgmt net) | n/a (add-on) | ✅ |
 
 ### Pending to-dos (don't lose)
 | # | To-do |
