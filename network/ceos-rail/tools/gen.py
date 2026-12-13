@@ -42,8 +42,23 @@ def spine(n: int) -> str:
     return c
 
 
-def leaf(s: int, k: int) -> str:
+def leaf(s: int, k: int, full: bool = True) -> str:
+    """full=False is the scaffolded start: uplinks, loopback and BGP to the spines only. The learner adds the
+    rail server subnet, 8-way ECMP and the RoCE classification."""
     name = leaf_name(s, k)
+    if not full:
+        c = ceos.header(LAB, name, leaf_mgmt(s, k), GW, "start config", "(pre-configured: uplinks + BGP to the spines)")
+        for n in SPINES:
+            c += (f"interface Ethernet{8 + n}\n   description spine{n}\n   mtu 9214\n   no switchport\n"
+                  "   ipv6 enable\n   ipv6 nd ra interval 5\n!\n")
+        c += (f"interface Loopback0\n   ip address 10.255.{s}.{k}/32\n!\n"
+              "ip routing\nip routing ipv6 interfaces\nipv6 unicast-routing\n!\n")
+        c += f"router bgp {leaf_asn(s, k)}\n   router-id 10.255.{s}.{k}\n   no bgp default ipv4-unicast\n   neighbor SPINES peer group\n"
+        for n in SPINES:
+            c += f"   neighbor interface Ethernet{8 + n} peer-group SPINES remote-as 65000\n"
+        c += (f"   !\n   address-family ipv4\n      neighbor SPINES activate\n      neighbor SPINES next-hop address-family ipv6 originate\n"
+              f"      network 10.255.{s}.{k}/32\n!\nend\n")
+        return c
     c = ceos.header(LAB, name, leaf_mgmt(s, k), GW)
     c += """! RoCEv2 classification (cEOS-lab accepts DSCP maps and trust; PFC/ECN/ETS are rejected - see curriculum.md)
 qos map dscp 26 to traffic-class 3
@@ -106,11 +121,12 @@ if __name__ == "__main__":
     sol, st = LAB_DIR / "configs" / "solution", LAB_DIR / "configs" / "start"
     for n in SPINES:
         ceos.write(sol / f"spine{n}.cfg", spine(n))
-        ceos.write(st / f"spine{n}.cfg", ceos.start(LAB, f"spine{n}", f"{NET}.{40 + n}", GW))
+        # Scaffolding (advanced lab): spines pre-built, leaves start with uplinks + BGP only
+        ceos.write(st / f"spine{n}.cfg", ceos.prebuilt(spine(n), "spine tier"))
     for s in SUS:
         for k in RAILS:
             ceos.write(sol / f"{leaf_name(s, k)}.cfg", leaf(s, k))
-            ceos.write(st / f"{leaf_name(s, k)}.cfg", ceos.start(LAB, leaf_name(s, k), leaf_mgmt(s, k), GW))
+            ceos.write(st / f"{leaf_name(s, k)}.cfg", leaf(s, k, full=False))
     ceos.write(LAB_DIR / "topo.clab.yml", topology())
     ceos.write(LAB_DIR / "hosts" / "railhost.sh", RAILHOST)
     ceos.write(LAB_DIR / "lab.env", 'VENDOR=arista\nRAM_GB=42\nDESC="Rail-optimized AI fabric: 2 SUs x 8 rails, 8 spines, 16 GPU servers x 8 NICs, ECMP entropy, RoCE DSCP"\n')

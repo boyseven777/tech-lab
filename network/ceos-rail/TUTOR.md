@@ -19,6 +19,9 @@ summary: TUTOR-ONLY notes for ceos-rail — task→check map, diagnostic questio
 - EOS default DSCP→TC map already sends 26 → 3 and 48 → 6; the explicit `qos map` lines are no-ops (don't appear in running-config).
 - Cross-rail traffic (NIC1 → another server's NIC3) is *not* routed by the hosts here: each rail's /16 is pinned to its NIC. In real clusters NCCL's PXN moves data over NVLink to the GPU on the right rail first.
 
+## Scaffolding (advanced lab)
+Spines start complete. Leaves start with uplinks, loopback and BGP to the spines (`tools/gen.py` `leaf(..., full=False)`), without `maximum-paths`. Check 01's sessions pass at the start. Rail subnets, ECMP, entropy and DSCP are the learner's. With 16 leaves, insist the learner explains one leaf fully before replicating; ask why rail k's subnet sits only on rail-k leaves.
+
 ## Diagnostic questions
 1. 8 servers × 8 × 400G NICs per SU, rail leaf with 8 × 400G up: what's the oversubscription? What if you double the SUs?
 2. Why does RoCEv2 use a varying UDP source port, and what goes wrong with a single elephant flow per QP?

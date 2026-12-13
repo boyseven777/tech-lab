@@ -42,10 +42,18 @@ flowchart TB
 | Underlay | eBGP, BGP unnumbered (RFC 5549) leaf ↔ spine, `maximum-paths 8` |
 | RoCE marking | servers send RoCEv2-like UDP/4791 with `roce-gen` (DSCP 26 data, 48 CNP) |
 
+## What's pre-configured (advanced lab)
+This lab is about **rail-optimized design**, so the plain Clos underneath is already running:
+
+| Pre-configured | You build |
+|---|---|
+| all 8 spines, complete | each rail leaf's server side: VLAN 10, server ports Et1-8, the rail subnet SVI 10.*k*.*su*.254/24 and its `network` statement |
+| every rail leaf's 8 unnumbered uplinks, loopback and BGP sessions to the spines | 8-way ECMP (`maximum-paths`), the rail-locality analysis, RoCE DSCP trust and maps |
+
 ## Tasks
 | # | Goal | Done when |
 |---|---|---|
-| 1 | **Fabric:** every rail leaf unnumbered to all 8 spines | spines show 16 sessions, leaves 8 |
+| 1 | **Read the fabric** (pre-configured): every rail leaf unnumbered to all 8 spines; explain the ASN plan | spines show 16 sessions, leaves 8 |
 | 2 | **8-way ECMP** between SUs | a rail leaf has 8 next hops to the same rail in the other SU |
 | 3 | **Rail locality:** explain and prove which hops each traffic type takes (same rail/same SU, same rail/other SU, *different* rail) | g11 ↔ g18 stays on one leaf; NIC k only talks on rail k |
 | 4 | **Cross-SU** traffic with jumbo frames | 8900-byte DF ping g11 → g21 |
