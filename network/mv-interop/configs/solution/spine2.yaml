@@ -1,0 +1,225 @@
+- header:
+    model: vx
+    nvue-api-version: nvue_v1
+    rev-id: 1.0
+    version: Cumulus Linux 5.12.1
+- set:
+    evpn:
+      enable: on
+    interface:
+      eth0:
+        ip:
+          address:
+            dhcp: {}
+          vrf: mgmt
+        type: eth
+      lo:
+        ip:
+          address:
+            10.255.0.2/32: {}
+        type: loopback
+      swp1:
+        ip:
+          address:
+            10.0.2.0/31: {}
+      swp1-6:
+        link:
+          mtu: 9216
+        type: swp
+      swp2:
+        ip:
+          address:
+            10.0.2.2/31: {}
+      swp3:
+        ip:
+          address:
+            10.0.2.4/31: {}
+      swp4:
+        ip:
+          address:
+            10.0.2.6/31: {}
+      swp5:
+        ip:
+          address:
+            10.0.2.8/31: {}
+      swp6:
+        ip:
+          address:
+            10.0.2.10/31: {}
+    nve:
+      vxlan:
+        enable: on
+    router:
+      bgp:
+        autonomous-system: 65000
+        enable: on
+        router-id: 10.255.0.2
+    service:
+      ntp:
+        mgmt:
+          server:
+            0.cumulusnetworks.pool.ntp.org: {}
+            1.cumulusnetworks.pool.ntp.org: {}
+            2.cumulusnetworks.pool.ntp.org: {}
+            3.cumulusnetworks.pool.ntp.org: {}
+    system:
+      aaa:
+        class:
+          nvapply:
+            action: allow
+            command-path:
+              /:
+                permission: all
+          nvshow:
+            action: allow
+            command-path:
+              /:
+                permission: ro
+          sudo:
+            action: allow
+            command-path:
+              /:
+                permission: all
+        role:
+          nvue-admin:
+            class:
+              nvapply: {}
+          nvue-monitor:
+            class:
+              nvshow: {}
+          system-admin:
+            class:
+              nvapply: {}
+              sudo: {}
+        user:
+          cumulus:
+            full-name: cumulus,,,
+            role: system-admin
+      api:
+        state: enabled
+      config:
+        auto-save:
+          state: enabled
+      control-plane:
+        acl:
+          acl-default-dos:
+            inbound: {}
+          acl-default-whitelist:
+            inbound: {}
+      hostname: spine2
+      reboot:
+        mode: cold
+      ssh-server:
+        state: enabled
+      wjh:
+        channel:
+          forwarding:
+            trigger:
+              l2: {}
+              l3: {}
+              tunnel: {}
+        enable: on
+    vrf:
+      default:
+        router:
+          bgp:
+            address-family:
+              ipv4-unicast:
+                enable: on
+                redistribute:
+                  connected:
+                    enable: on
+              l2vpn-evpn:
+                enable: on
+            enable: on
+            neighbor:
+              10.0.2.1:
+                bfd:
+                  enable: on
+                remote-as: 65101
+                type: numbered
+              10.0.2.3:
+                bfd:
+                  enable: on
+                remote-as: 65102
+                type: numbered
+              10.0.2.5:
+                bfd:
+                  enable: on
+                remote-as: 65103
+                type: numbered
+              10.0.2.7:
+                bfd:
+                  enable: on
+                remote-as: 65104
+                type: numbered
+              10.0.2.9:
+                bfd:
+                  enable: on
+                remote-as: 65105
+                type: numbered
+              10.0.2.11:
+                bfd:
+                  enable: on
+                remote-as: 65106
+                type: numbered
+              10.255.1.1:
+                address-family:
+                  ipv4-unicast:
+                    enable: off
+                  l2vpn-evpn:
+                    enable: on
+                multihop-ttl: 3
+                remote-as: 65101
+                type: numbered
+                update-source: lo
+              10.255.1.2:
+                address-family:
+                  ipv4-unicast:
+                    enable: off
+                  l2vpn-evpn:
+                    enable: on
+                multihop-ttl: 3
+                remote-as: 65102
+                type: numbered
+                update-source: lo
+              10.255.1.3:
+                address-family:
+                  ipv4-unicast:
+                    enable: off
+                  l2vpn-evpn:
+                    enable: on
+                multihop-ttl: 3
+                remote-as: 65103
+                type: numbered
+                update-source: lo
+              10.255.1.4:
+                address-family:
+                  ipv4-unicast:
+                    enable: off
+                  l2vpn-evpn:
+                    enable: on
+                multihop-ttl: 3
+                remote-as: 65104
+                type: numbered
+                update-source: lo
+              10.255.1.5:
+                address-family:
+                  ipv4-unicast:
+                    enable: off
+                  l2vpn-evpn:
+                    enable: on
+                multihop-ttl: 3
+                remote-as: 65105
+                type: numbered
+                update-source: lo
+              10.255.1.6:
+                address-family:
+                  ipv4-unicast:
+                    enable: off
+                  l2vpn-evpn:
+                    enable: on
+                multihop-ttl: 3
+                remote-as: 65106
+                type: numbered
+                update-source: lo

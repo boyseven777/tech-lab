@@ -1,0 +1,154 @@
+- header:
+    model: vx
+    nvue-api-version: nvue_v1
+    rev-id: 1.0
+    version: Cumulus Linux 5.12.1
+- set:
+    bridge:
+      domain:
+        br_default:
+          vlan:
+            10,20: {}
+    evpn:
+      enable: on
+      multihoming:
+        enable: on
+        startup-delay: 30
+    interface:
+      bond1:
+        bond:
+          member:
+            swp5: {}
+        bridge:
+          domain:
+            br_default:
+              access: 10
+        evpn:
+          multihoming:
+            segment:
+              df-preference: 40000
+              enable: on
+              local-id: 1
+              mac-address: 44:38:39:BE:EF:56
+        type: bond
+      eth0:
+        ip:
+          address:
+            dhcp: {}
+          vrf: mgmt
+        type: eth
+      lo:
+        ip:
+          address:
+            10.255.1.6/32: {}
+        type: loopback
+      swp1:
+        ip:
+          address:
+            10.0.1.11/31: {}
+      swp1-2:
+        evpn:
+          multihoming:
+            uplink: on
+        link:
+          mtu: 9216
+        type: swp
+      swp2:
+        ip:
+          address:
+            10.0.2.11/31: {}
+    nve:
+      vxlan:
+        enable: on
+    router:
+      bgp:
+        autonomous-system: 65106
+        enable: on
+        router-id: 10.255.1.6
+    service:
+      ntp:
+        mgmt:
+          server:
+            0.cumulusnetworks.pool.ntp.org: {}
+            1.cumulusnetworks.pool.ntp.org: {}
+            2.cumulusnetworks.pool.ntp.org: {}
+            3.cumulusnetworks.pool.ntp.org: {}
+    system:
+      aaa:
+        class:
+          nvapply:
+            action: allow
+            command-path:
+              /:
+                permission: all
+          nvshow:
+            action: allow
+            command-path:
+              /:
+                permission: ro
+          sudo:
+            action: allow
+            command-path:
+              /:
+                permission: all
+        role:
+          nvue-admin:
+            class:
+              nvapply: {}
+          nvue-monitor:
+            class:
+              nvshow: {}
+          system-admin:
+            class:
+              nvapply: {}
+              sudo: {}
+        user:
+          cumulus:
+            full-name: cumulus,,,
+            role: system-admin
+      api:
+        state: enabled
+      config:
+        auto-save:
+          state: enabled
+      control-plane:
+        acl:
+          acl-default-dos:
+            inbound: {}
+          acl-default-whitelist:
+            inbound: {}
+      hostname: cv2
+      reboot:
+        mode: cold
+      ssh-server:
+        state: enabled
+      wjh:
+        channel:
+          forwarding:
+            trigger:
+              l2: {}
+              l3: {}
+              tunnel: {}
+        enable: on
+    vrf:
+      default:
+        router:
+          bgp:
+            address-family:
+              ipv4-unicast:
+                enable: on
+                redistribute:
+                  connected:
+                    enable: on
+            enable: on
+            neighbor:
+              10.0.1.10:
+                bfd:
+                  enable: on
+                remote-as: 65000
+                type: numbered
+              10.0.2.10:
+                bfd:
+                  enable: on
+                remote-as: 65000
+                type: numbered

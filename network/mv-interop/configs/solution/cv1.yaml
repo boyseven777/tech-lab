@@ -1,0 +1,251 @@
+- header:
+    model: vx
+    nvue-api-version: nvue_v1
+    rev-id: 1.0
+    version: Cumulus Linux 5.12.1
+- set:
+    bridge:
+      domain:
+        br_default:
+          vlan:
+            '10':
+              vni:
+                '10010': {}
+            '20':
+              vni:
+                '10020': {}
+    evpn:
+      enable: on
+      multihoming:
+        enable: on
+        startup-delay: 30
+      vni:
+        '10010':
+          route-target:
+            export:
+              10010:10010: {}
+            import:
+              10010:10010: {}
+        '10020':
+          route-target:
+            export:
+              10020:10020: {}
+            import:
+              10020:10020: {}
+    interface:
+      bond1:
+        bond:
+          member:
+            swp5: {}
+        bridge:
+          domain:
+            br_default:
+              access: 10
+        evpn:
+          multihoming:
+            segment:
+              df-preference: 50000
+              enable: on
+              local-id: 1
+              mac-address: 44:38:39:BE:EF:56
+        type: bond
+      eth0:
+        ip:
+          address:
+            dhcp: {}
+          vrf: mgmt
+        type: eth
+      lo:
+        ip:
+          address:
+            10.255.1.5/32: {}
+        type: loopback
+      swp1:
+        ip:
+          address:
+            10.0.1.9/31: {}
+      swp1-2:
+        evpn:
+          multihoming:
+            uplink: on
+        link:
+          mtu: 9216
+        type: swp
+      swp2:
+        ip:
+          address:
+            10.0.2.9/31: {}
+      vlan10:
+        ip:
+          address:
+            10.10.10.241/24: {}
+          vrr:
+            address:
+              10.10.10.1/24: {}
+        vlan: 10
+      vlan10,20:
+        ip:
+          vrf: RED
+          vrr:
+            enable: on
+            mac-address: 00:1c:73:00:00:99
+            state:
+              up: {}
+        type: svi
+      vlan20:
+        ip:
+          address:
+            10.10.20.241/24: {}
+          vrr:
+            address:
+              10.10.20.1/24: {}
+        vlan: 20
+    nve:
+      vxlan:
+        arp-nd-suppress: on
+        enable: on
+        source:
+          address: 10.255.1.5
+    router:
+      bgp:
+        autonomous-system: 65105
+        enable: on
+        router-id: 10.255.1.5
+      vrr:
+        enable: on
+    service:
+      ntp:
+        mgmt:
+          server:
+            0.cumulusnetworks.pool.ntp.org: {}
+            1.cumulusnetworks.pool.ntp.org: {}
+            2.cumulusnetworks.pool.ntp.org: {}
+            3.cumulusnetworks.pool.ntp.org: {}
+    system:
+      aaa:
+        class:
+          nvapply:
+            action: allow
+            command-path:
+              /:
+                permission: all
+          nvshow:
+            action: allow
+            command-path:
+              /:
+                permission: ro
+          sudo:
+            action: allow
+            command-path:
+              /:
+                permission: all
+        role:
+          nvue-admin:
+            class:
+              nvapply: {}
+          nvue-monitor:
+            class:
+              nvshow: {}
+          system-admin:
+            class:
+              nvapply: {}
+              sudo: {}
+        user:
+          cumulus:
+            full-name: cumulus,,,
+            role: system-admin
+      api:
+        state: enabled
+      config:
+        auto-save:
+          state: enabled
+      control-plane:
+        acl:
+          acl-default-dos:
+            inbound: {}
+          acl-default-whitelist:
+            inbound: {}
+      hostname: cv1
+      reboot:
+        mode: cold
+      ssh-server:
+        state: enabled
+      wjh:
+        channel:
+          forwarding:
+            trigger:
+              l2: {}
+              l3: {}
+              tunnel: {}
+        enable: on
+    vrf:
+      RED:
+        evpn:
+          enable: on
+          vni:
+            '50001': {}
+        router:
+          bgp:
+            address-family:
+              ipv4-unicast:
+                enable: on
+                redistribute:
+                  connected:
+                    enable: on
+                route-export:
+                  to-evpn:
+                    enable: on
+            autonomous-system: 65105
+            enable: on
+            route-export:
+              to-evpn:
+                route-target:
+                  50001:50001: {}
+            route-import:
+              from-evpn:
+                route-target:
+                  50001:50001: {}
+            router-id: 10.255.1.5
+      default:
+        router:
+          bgp:
+            address-family:
+              ipv4-unicast:
+                enable: on
+                redistribute:
+                  connected:
+                    enable: on
+              l2vpn-evpn:
+                enable: on
+            enable: on
+            neighbor:
+              10.0.1.8:
+                bfd:
+                  enable: on
+                remote-as: 65000
+                type: numbered
+              10.0.2.8:
+                bfd:
+                  enable: on
+                remote-as: 65000
+                type: numbered
+              10.255.0.1:
+                address-family:
+                  ipv4-unicast:
+                    enable: off
+                  l2vpn-evpn:
+                    enable: on
+                multihop-ttl: 3
+                remote-as: 65000
+                type: numbered
+                update-source: lo
+              10.255.0.2:
+                address-family:
+                  ipv4-unicast:
+                    enable: off
+                  l2vpn-evpn:
+                    enable: on
+                multihop-ttl: 3
+                remote-as: 65000
+                type: numbered
+                update-source: lo

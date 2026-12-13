@@ -1,0 +1,4 @@
+# symptom: bridging works everywhere, but nothing routes to or from the Arista pair's subnets; EVPN sessions are fine
+# reveal: ce1/ce2 VRF RED import/export route-target 50001:50002 instead of 50001:50001 - type-5 / host routes don't cross between vendors
+apply()  { for n in ce1 ce2; do cfg $n <<<$'router bgp '"$([[ $n == ce1 ]] && echo 65101 || echo 65102)"$'\n   vrf RED\n      no route-target import evpn 50001:50001\n      no route-target export evpn 50001:50001\n      route-target import evpn 50001:50002\n      route-target export evpn 50001:50002'; done; }
+revert() { for n in ce1 ce2; do cfg $n <<<$'router bgp '"$([[ $n == ce1 ]] && echo 65101 || echo 65102)"$'\n   vrf RED\n      no route-target import evpn 50001:50002\n      no route-target export evpn 50001:50002\n      route-target import evpn 50001:50001\n      route-target export evpn 50001:50001'; done; }

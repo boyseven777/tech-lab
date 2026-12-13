@@ -30,7 +30,7 @@ Basic labs start from scratch. The harder the lab, the more prerequisite layers 
 | `ceos-rail` | Advanced | spines and every leaf's unnumbered underlay | rail server subnets, 8-way ECMP, rail locality, RoCE classification | ✅ verified (8 pre-built passing, 11 to build) |
 | `cvx-ai-pod` | Advanced | compute fabric (all 3 tiers) and rail server ports | front-end fabric separation, RoCE lossless, adaptive routing | ✅ verified (20 pre-built passing, 22 to build) |
 | `n9k-multisite` | Advanced | both site fabrics | anycast BGWs, DCI core, Multi-Site | ✅ verified (7 pre-built passing, 23 to build) |
-| `mv-interop` | Advanced | spine underlay, each vendor's leaf-pair basics | cross-vendor EVPN: RD/RT formats, MLAG / vPC / EVPN-MH interop | new |
+| `mv-interop` | Advanced | spine underlay, each vendor's leaf-pair basics | cross-vendor EVPN: RD/RT formats, MLAG / vPC / EVPN-MH interop | ✅ verified (5 pre-built passing, 16 to build) |
 | `mv-dci` | Advanced | site A (cEOS) and site B (N9Kv) fabrics | the RFC 9014 / Multi-Site gateway between vendors | ✅ verified (9 pre-built passing, 15 to build) |
 
 ## Images (no new downloads needed)
@@ -105,7 +105,7 @@ Basic labs start from scratch. The harder the lab, the more prerequisite layers 
 | `cvx-clos5` | ✅ | ✅ 35/35 | ✅ all steps (start, solution, 5 faults, pause/resume) | ✅ |
 | `n9k-multisite` | ✅ | ✅ 30/30 | ✅ all steps (start, solution, 4 faults, pause/resume) | ✅ |
 | `mv-dci` | ✅ | ✅ 24/24 | ✅ all steps (start, solution, 4 faults, pause/resume) | ✅ |
-| `mv-interop` | — | — | — | — |
+| `mv-interop` | ✅ | ✅ 21/21 | ✅ all steps (start, solution, 4 faults, pause/resume) | ✅ |
 | add-on `telemetry` | attach.sh + dashboard written, images pulled | untested | — | — |
 | add-on `automation` | attach.sh, `labauto:latest` built (ansible-core 2.18, arista.eos / cisco.nxos / nvidia.nvue), playbooks, Batfish script | untested | — | — |
 | add-on `ztp` | — | — | — | — |
