@@ -65,6 +65,7 @@ building the labs (2026-12-12) and is fixed in the file named in the last column
 | C9 | — | footprint | ~1.9 GB/node (4 GB allocated), ready ~2–3 min; SSH `cumulus` / `Clab123!`, `sudo` without password | `docs/images.md` |
 | C10 | Interfaces with gaps (swp1, swp2, swp5) work | vrnetlab maps by index (tap5 ↔ swp5, same MAC) | nothing to do | — |
 | C11 | A node booted from an exported config refuses SSH; every check reads 0/N while the fabric is actually up | `nv config show -o yaml` exports `system aaa user cumulus hashed-password: '*'`, which locks the account when the YAML is re-applied | every export drops that line (`grep -v`), so vrnetlab's `Clab123!` stays | `common/lib.sh` `export_config`, `common/cvx-build-solution.sh` |
+| C12 | `nv set vrf default router bgp address-family l2vpn-evpn enable off` on a spine changes nothing: EVPN keeps flowing and every check still passes | NVUE keeps the per-neighbor `neighbor swpN address-family l2vpn-evpn enable on`, which still activates EVPN on each session | to turn EVPN off on a switch, disable it per neighbor (`cvx-clos5` fault `evpn-off-ss`) | `cvx-clos5/faults/evpn-off-ss.sh` |
 
 ## Cisco N9Kv-lite 10.6.4.M (vrnetlab) — labs still being built, findings so far
 | # | Symptom | Root cause | Fix | Where |

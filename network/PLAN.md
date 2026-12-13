@@ -44,7 +44,7 @@ status: approved — build in progress (hand over only when the whole catalog is
 | `ceos-rail` | 2 SU × 8 rail leaves + 8 spine, 16 GPU-servers × 8 NICs | 40 GB |
 | `ceos-dragonfly` | 3 groups × 3 routers | 14 GB |
 | `cvx-clos3` | 2 spine, 4 leaf (MLAG + EVPN-MH), border | 28 GB |
-| `cvx-clos5` | 2 super-spine + 2 pods × (2 spine + 3 leaf) | 48 GB |
+| `cvx-clos5` | 2 super-spine + 2 pods × (2 spine + 3 leaf) | 30 GB |
 | `cvx-ai-pod` | 2 SU × (4 rail leaf + 2 spine) + 4 super-spine + 2 front-end leaf | 72 GB |
 | `n9k-clos` | 2 spine + 6 leaf (vPC, ESI, single, border pair), FRR WAN | 64 GB |
 | `n9k-multisite` | 2 × (spine, 2 leaf, 2 anycast BGW) + DCI core | 80 GB |
@@ -85,7 +85,8 @@ status: approved — build in progress (hand over only when the whole catalog is
 | `ceos-dragonfly` | ✅ | ✅ 17/17 | ✅ all steps (start, solution, 3 faults, pause/resume) | ✅ |
 | `cvx-ai-pod` | ✅ | ✅ 29/29 | ✅ all steps (start, solution, 4 faults, pause/resume) | ✅ |
 | `n9k-clos` | ✅ | ✅ 42/42 | ✅ all steps (start, solution, 5 faults, pause/resume) | ✅ |
-| `cvx-clos5`, `n9k-multisite`, `mv-interop`, `mv-dci` | — | — | — | — |
+| `cvx-clos5` | ✅ | ✅ 35/35 | ✅ all steps (start, solution, 5 faults, pause/resume) | ✅ |
+| `n9k-multisite`, `mv-interop`, `mv-dci` | — | — | — | — |
 | add-on `telemetry` | attach.sh + dashboard written, images pulled | untested | — | — |
 | add-on `automation` | attach.sh, `labauto:latest` built (ansible-core 2.18, arista.eos / cisco.nxos / nvidia.nvue), playbooks, Batfish script | untested | — | — |
 | add-on `ztp` | — | — | — | — |
