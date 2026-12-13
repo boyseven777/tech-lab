@@ -31,7 +31,7 @@ Basic labs start from scratch. The harder the lab, the more prerequisite layers 
 | `cvx-ai-pod` | Advanced | compute fabric (all 3 tiers) and rail server ports | front-end fabric separation, RoCE lossless, adaptive routing | ✅ verified (20 pre-built passing, 22 to build) |
 | `n9k-multisite` | Advanced | both site fabrics | anycast BGWs, DCI core, Multi-Site | ✅ verified (7 pre-built passing, 23 to build) |
 | `mv-interop` | Advanced | spine underlay, each vendor's leaf-pair basics | cross-vendor EVPN: RD/RT formats, MLAG / vPC / EVPN-MH interop | new |
-| `mv-dci` | Advanced | site A (cEOS) and site B (N9Kv) fabrics | the RFC 9014 / Multi-Site gateway between vendors | new |
+| `mv-dci` | Advanced | site A (cEOS) and site B (N9Kv) fabrics | the RFC 9014 / Multi-Site gateway between vendors | ✅ verified (9 pre-built passing, 15 to build) |
 
 ## Images (no new downloads needed)
 | Image | Build | Container image |
@@ -66,7 +66,7 @@ Basic labs start from scratch. The harder the lab, the more prerequisite layers 
 | `n9k-clos` | 2 spine + 6 leaf (vPC, ESI, single, border pair), FRR WAN | 64 GB |
 | `n9k-multisite` | 2 × (spine, 2 leaf, 2 anycast BGW) + DCI core | 72 GB (67 GB measured) |
 | `mv-interop` | cEOS + Cumulus spines; cEOS MLAG / N9Kv vPC / Cumulus EVPN-MH leaf pairs | 35 GB |
-| `mv-dci` | site A cEOS + site B N9Kv Multi-Site / RFC 9014 + WAN | 45 GB |
+| `mv-dci` | site A cEOS + site B N9Kv Multi-Site / RFC 9014 + WAN | 34 GB (31 GB measured) |
 | add-on `telemetry` | gnmic + Prometheus + Grafana | ~1 GB |
 | add-on `automation` | Ansible runner + Batfish + SuzieQ | ~3 GB |
 | add-on `ztp` | DHCP + HTTP host | <0.5 GB |
@@ -104,7 +104,8 @@ Basic labs start from scratch. The harder the lab, the more prerequisite layers 
 | `n9k-clos` | ✅ | ✅ 42/42 | ✅ all steps (start, solution, 5 faults, pause/resume) | ✅ |
 | `cvx-clos5` | ✅ | ✅ 35/35 | ✅ all steps (start, solution, 5 faults, pause/resume) | ✅ |
 | `n9k-multisite` | ✅ | ✅ 30/30 | ✅ all steps (start, solution, 4 faults, pause/resume) | ✅ |
-| `mv-interop`, `mv-dci` | — | — | — | — |
+| `mv-dci` | ✅ | ✅ 24/24 | ✅ all steps (start, solution, 4 faults, pause/resume) | ✅ |
+| `mv-interop` | — | — | — | — |
 | add-on `telemetry` | attach.sh + dashboard written, images pulled | untested | — | — |
 | add-on `automation` | attach.sh, `labauto:latest` built (ansible-core 2.18, arista.eos / cisco.nxos / nvidia.nvue), playbooks, Batfish script | untested | — | — |
 | add-on `ztp` | — | — | — | — |

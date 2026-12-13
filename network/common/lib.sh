@@ -101,7 +101,11 @@ node_ready() {
     arista_ceos) # CLI up AND (no BGP configured OR the BGP agent is warm)
       docker exec "$c" Cli -c "show version" >/dev/null 2>&1 &&
         ! docker exec "$c" Cli -c "show ip bgp summary" 2>&1 | grep -q "not warm" ;;
-    cisco_n9kv|nvidia_cumulusvx)
+    cisco_n9kv) # healthy, or vrnetlab's console bootstrap timed out but the VM is up and answers SSH (LAB-QUIRKS N11)
+      [[ $(docker inspect -f '{{.State.Health.Status}}' "$c" 2>/dev/null) == healthy ]] && return 0
+      docker logs "$c" 2>&1 | grep -q "operation timed out, closing connection" &&
+        SSH_TIMEOUT=60 cli "$n" "show version" 2>/dev/null | grep -q "NXOS" ;;
+    nvidia_cumulusvx)
       [[ $(docker inspect -f '{{.State.Health.Status}}' "$c" 2>/dev/null) == healthy ]] ;;
     *) docker exec "$c" true >/dev/null 2>&1 ;;
   esac
