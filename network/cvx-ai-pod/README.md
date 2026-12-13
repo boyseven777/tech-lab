@@ -55,10 +55,20 @@ flowchart TB
 | front-end fe<su> | swp1-4 → eth5 of SU servers (VLAN 20, SVI 172.31.<su>.254/24) · swp5-6 ↔ other fe |
 | server g<su><j> | eth1-4 = rails 10.<k>.<su>.<j>/24 · eth5 = front-end 172.31.<su>.<j>/24 |
 
+## What's pre-configured (advanced lab)
+This lab is about **AI-fabric specifics**, so the compute fabric already forwards:
+
+| Pre-configured | You build |
+|---|---|
+| all 16 compute switches (rail leaves, SU spines, super-spines): links, MTU, BGP unnumbered, BFD, rail subnets | the front-end fabric: fe1 and fe2 (they start with only a hostname) |
+| | RoCE lossless on every compute switch and *not* on the front-end; adaptive routing on the compute fabric |
+
+Tasks 1–3 are now read-and-prove tasks: explain and show what the compute fabric does before you change it.
+
 ## Tasks
 | # | Goal | Done when |
 |---|---|---|
-| 1 | **Compute fabric**, BGP unnumbered, 3 tiers | every tier has all its sessions |
+| 1 | **Read the compute fabric** (pre-configured): BGP unnumbered, 3 tiers, ASN plan | every tier has all its sessions |
 | 2 | **ECMP** at both tiers | leaf → 2 SU spines, SU spine → 4 super-spines |
 | 3 | **Rail traffic** inside and across SUs, jumbo frames | g11 ↔ g14 (one leaf), g11 ↔ g21 (5 hops), 8900-byte DF ping |
 | 4 | **Front-end separation:** storage/mgmt on its own fabric | front-end works across SUs; neither fabric knows the other's prefixes |

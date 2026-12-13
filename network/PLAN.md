@@ -28,7 +28,7 @@ Basic labs start from scratch. The harder the lab, the more prerequisite layers 
 | `n9k-clos` | Intermediate+ | interfaces, MTU, OSPF underlay, vPC domain / peer-link / keepalive / Po1, QoS | PIM + anycast RP, EVPN with RRs, multicast BUM, IRB, anycast VTEP, TRM, border | to do |
 | `ceos-dci` | Advanced | both site fabrics, wan1; BGWs as plain site members | WAN handoff, loopback filtering, Multi-Site domains, VTEP hiding, DCI MTU | ✅ verified (6 pre-built passing, 9 to build) |
 | `ceos-rail` | Advanced | spines and every leaf's unnumbered underlay | rail server subnets, 8-way ECMP, rail locality, RoCE classification | ✅ verified (8 pre-built passing, 11 to build) |
-| `cvx-ai-pod` | Advanced | compute fabric (all 3 tiers) and rail server ports | front-end fabric separation, RoCE lossless, adaptive routing | to do |
+| `cvx-ai-pod` | Advanced | compute fabric (all 3 tiers) and rail server ports | front-end fabric separation, RoCE lossless, adaptive routing | ✅ verified (20 pre-built passing, 22 to build) |
 | `n9k-multisite` | Advanced | both site fabrics | anycast BGWs, DCI core, Multi-Site | new |
 | `mv-interop` | Advanced | spine underlay, each vendor's leaf-pair basics | cross-vendor EVPN: RD/RT formats, MLAG / vPC / EVPN-MH interop | new |
 | `mv-dci` | Advanced | site A (cEOS) and site B (N9Kv) fabrics | the RFC 9014 / Multi-Site gateway between vendors | new |

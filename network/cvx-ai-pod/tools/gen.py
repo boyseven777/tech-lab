@@ -45,7 +45,13 @@ def bgp(asn: int, lo: str, ports: str) -> list[str]:
     return c
 
 
-def nv(name: str) -> str:
+def nv(name: str, start: bool = False) -> str:
+    """start=True is the scaffolded start: the compute fabric without its RoCE/AR block; front-end switches
+    get no start script at all (hostname only), because the front-end fabric is the learner's."""
+    if start:
+        if name.startswith("fe"):
+            return ""
+        return "\n".join(l for l in nv(name).splitlines() if l not in COMMON_QOS) + "\n"
     c = [f"nv set system hostname {name}"]
     if name.startswith("ss"):
         m = int(name[2:])
@@ -117,7 +123,14 @@ topology:
 if __name__ == "__main__":
     for n in NODES:
         ceos.write(LAB_DIR / "configs" / "nvue" / f"{n}.sh", nv(n))
-        ceos.write(LAB_DIR / "configs" / "start" / f"{n}.yaml", f"- set:\n    system:\n      hostname: {n}\n")
+        # Scaffolding (advanced lab): compute fabric pre-built (no RoCE/AR); front-end fabric left to the learner.
+        # `common/cvx-build-solution.sh cvx-ai-pod start` exports configs/nvue-start/ into configs/start/
+        st = nv(n, start=True)
+        if st:
+            ceos.write(LAB_DIR / "configs" / "nvue-start" / f"{n}.sh", st)
+        f = LAB_DIR / "configs" / "start" / f"{n}.yaml"
+        if not (st and f.exists() and f.stat().st_size > 200):
+            ceos.write(f, f"- set:\n    system:\n      hostname: {n}\n")
     ceos.write(LAB_DIR / "topo.clab.yml", topology())
     ceos.write(LAB_DIR / "hosts" / "aihost.sh", SERVER_SH)
     ceos.write(LAB_DIR / "lab.env", 'VENDOR=nvidia\nRAM_GB=40\nDESC="NCP-AIN AI pod: 3-tier rail-optimized compute fabric + front-end fabric, RoCE lossless, adaptive routing"\n')

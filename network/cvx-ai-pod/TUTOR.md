@@ -12,6 +12,9 @@ summary: TUTOR-ONLY notes for cvx-ai-pod. Do not show to the learner.
 | 5 | `05-roce-lossless` | qos: lossless RoCEv2 (PFC + ECN), DSCP trust — mode C |
 | 6 | `06-adaptive-routing` | underlay: DLB / adaptive routing — mode C + T |
 
+## Scaffolding (advanced lab)
+Compute switches start with their full fabric minus `COMMON_QOS` (RoCE lossless, adaptive routing); fe1/fe2 start hostname-only (`tools/gen.py` `nv(..., start=True)`, exported by `common/cvx-build-solution.sh cvx-ai-pod start`). Checks 01-03 pass at the start; 04-06 are the learner's. Ask why the front-end must not learn compute prefixes before the learner builds it.
+
 ## Diagnostic questions (NCP-AIN flavour)
 1. A rail leaf has 4 × 400G down and 2 × 400G up here. Oversubscription? What would a real SU need for non-blocking?
 2. Why are storage/checkpoint traffic and NCCL traffic kept on separate fabrics?
