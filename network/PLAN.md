@@ -29,7 +29,7 @@ Basic labs start from scratch. The harder the lab, the more prerequisite layers 
 | `ceos-dci` | Advanced | both site fabrics, wan1; BGWs as plain site members | WAN handoff, loopback filtering, Multi-Site domains, VTEP hiding, DCI MTU | ✅ verified (6 pre-built passing, 9 to build) |
 | `ceos-rail` | Advanced | spines and every leaf's unnumbered underlay | rail server subnets, 8-way ECMP, rail locality, RoCE classification | ✅ verified (8 pre-built passing, 11 to build) |
 | `cvx-ai-pod` | Advanced | compute fabric (all 3 tiers) and rail server ports | front-end fabric separation, RoCE lossless, adaptive routing | ✅ verified (20 pre-built passing, 22 to build) |
-| `n9k-multisite` | Advanced | both site fabrics | anycast BGWs, DCI core, Multi-Site | new |
+| `n9k-multisite` | Advanced | both site fabrics | anycast BGWs, DCI core, Multi-Site | ✅ verified (7 pre-built passing, 23 to build) |
 | `mv-interop` | Advanced | spine underlay, each vendor's leaf-pair basics | cross-vendor EVPN: RD/RT formats, MLAG / vPC / EVPN-MH interop | new |
 | `mv-dci` | Advanced | site A (cEOS) and site B (N9Kv) fabrics | the RFC 9014 / Multi-Site gateway between vendors | new |
 
@@ -64,7 +64,7 @@ Basic labs start from scratch. The harder the lab, the more prerequisite layers 
 | `cvx-clos5` | 2 super-spine + 2 pods × (2 spine + 3 leaf) | 30 GB |
 | `cvx-ai-pod` | 2 SU × (4 rail leaf + 2 spine) + 4 super-spine + 2 front-end leaf | 72 GB |
 | `n9k-clos` | 2 spine + 6 leaf (vPC, ESI, single, border pair), FRR WAN | 64 GB |
-| `n9k-multisite` | 2 × (spine, 2 leaf, 2 anycast BGW) + DCI core | 80 GB |
+| `n9k-multisite` | 2 × (spine, 2 leaf, 2 anycast BGW) + DCI core | 72 GB (67 GB measured) |
 | `mv-interop` | cEOS + Cumulus spines; cEOS MLAG / N9Kv vPC / Cumulus EVPN-MH leaf pairs | 35 GB |
 | `mv-dci` | site A cEOS + site B N9Kv Multi-Site / RFC 9014 + WAN | 45 GB |
 | add-on `telemetry` | gnmic + Prometheus + Grafana | ~1 GB |
@@ -103,7 +103,8 @@ Basic labs start from scratch. The harder the lab, the more prerequisite layers 
 | `cvx-ai-pod` | ✅ | ✅ 29/29 | ✅ all steps (start, solution, 4 faults, pause/resume) | ✅ |
 | `n9k-clos` | ✅ | ✅ 42/42 | ✅ all steps (start, solution, 5 faults, pause/resume) | ✅ |
 | `cvx-clos5` | ✅ | ✅ 35/35 | ✅ all steps (start, solution, 5 faults, pause/resume) | ✅ |
-| `n9k-multisite`, `mv-interop`, `mv-dci` | — | — | — | — |
+| `n9k-multisite` | ✅ | ✅ 30/30 | ✅ all steps (start, solution, 4 faults, pause/resume) | ✅ |
+| `mv-interop`, `mv-dci` | — | — | — | — |
 | add-on `telemetry` | attach.sh + dashboard written, images pulled | untested | — | — |
 | add-on `automation` | attach.sh, `labauto:latest` built (ansible-core 2.18, arista.eos / cisco.nxos / nvidia.nvue), playbooks, Batfish script | untested | — | — |
 | add-on `ztp` | — | — | — | — |
