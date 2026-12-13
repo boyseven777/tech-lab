@@ -38,10 +38,12 @@ def links_of(g: int, i: int):
 def mgmt(g, i): return f"{NET}.{10 * g + i}"
 
 
-def router(g: int, i: int) -> str:
+def router(g: int, i: int, with_global: bool = True) -> str:
     n = f"r{g}{i}"
     c = ceos.header(LAB, n, mgmt(g, i), GW)
     for port, me, _peer, pn in links_of(g, i):
+        if port == 3 and not with_global:
+            continue
         kind = "global" if port == 3 else "local"
         c += (f"interface Ethernet{port}\n   description {kind} link to {pn}\n   mtu 9214\n   no switchport\n"
               f"   ip address {me}/31\n   ip ospf network point-to-point\n   ip ospf area 0.0.0.0\n!\n")
@@ -75,7 +77,10 @@ if __name__ == "__main__":
     for g in G:
         for i in I:
             ceos.write(LAB_DIR / "configs" / "solution" / f"r{g}{i}.cfg", router(g, i))
-            ceos.write(LAB_DIR / "configs" / "start" / f"r{g}{i}.cfg", ceos.start(LAB, f"r{g}{i}", mgmt(g, i), GW))
+            # Scaffolding (intermediate lab): every group works on its own (local links, hosts, OSPF);
+            # the learner adds the global links that turn three islands into a dragonfly
+            ceos.write(LAB_DIR / "configs" / "start" / f"r{g}{i}.cfg",
+                       ceos.prebuilt(router(g, i, with_global=False), "local group - you add the global links"))
     ceos.write(LAB_DIR / "topo.clab.yml", topology())
     ceos.copy_host_script(LAB_DIR)
     ceos.write(LAB_DIR / "lab.env", 'VENDOR=arista\nRAM_GB=16\nDESC="Dragonfly vs fat-tree: 3 groups x 3 routers, global links, diameter and path diversity"\n')

@@ -10,6 +10,9 @@ summary: TUTOR-ONLY notes for ceos-dragonfly. Do not show to the learner.
 | 3 | `03-diameter` | topology: Dragonfly vs fat-tree (diameter) |
 | 4 | `04-path-diversity` | topology: non-blocking engineering, path diversity |
 
+## Scaffolding (intermediate lab)
+Start configs pre-build every group's local mesh, host ports and OSPF (`tools/gen.py` `router(..., with_global=False)`). The learner configures only the global links. Use the island state at the start for a quick question: why does h11 reach h12 but not h21?
+
 ## Diagnostic questions
 1. Count the cables: dragonfly vs a 2-tier Clos connecting the same 9 routers' hosts. What does each buy?
 2. Group 1 sends heavily to group 3. Which single link saturates first, and what would Valiant routing do about it?

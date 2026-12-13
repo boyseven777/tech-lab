@@ -37,6 +37,15 @@ flowchart LR
 | global g1-g2 r12-r21, g1-g3 r13-r31, g2-g3 r23-r32 (Et3) | 10.0.100.0/31, .2/31, .4/31 |
 | router r<g><i> | Lo0 10.255.<g>.<i>, Et4 → host h<g><i> 10.<g>.<i>.10/24 (gateway .1) |
 
+## What's pre-configured (intermediate lab)
+This lab is about the **dragonfly topology**, so each group already works on its own:
+
+| Pre-configured | You build |
+|---|---|
+| inside every group: the local links (Et1-2), host port (Et4), loopback and OSPF | the 3 global links (Et3 on r12, r21, r13, r31, r23, r32) and their OSPF adjacencies |
+
+At the start every group is an island: hosts reach their own group only. Explain why before you add the global links.
+
 ## Tasks
 | # | Goal | Done when |
 |---|---|---|
