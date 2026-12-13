@@ -16,6 +16,23 @@ status: approved — build in progress (hand over only when the whole catalog is
 | 6 | RoCE: virtual data planes don't run PFC/ECN/DCQCN; lossless is taught as config + show + Linux emulation + theory (real RDMA → Proxmox CTs 311/312 or NVIDIA Air). WSL kernel has no `rdma_rxe` |
 | 7 | gNMI, Ansible/Batfish/SuzieQ and ZTP run as lightweight add-on containers |
 
+## Scaffolding by level (owner, 2026-12-13)
+Basic labs start from scratch. The harder the lab, the more prerequisite layers its start configs pre-build, so the hands-on work lands on the lab's focus. Pre-built layers become "read and explain" tasks.
+
+| Lab | Level | Pre-configured at start | You build (focus) | Status |
+|---|---|---|---|---|
+| `ceos-clos3`, `cvx-clos3` | Basic | management only | the whole 3-stage fabric | as built |
+| `ceos-clos5` | Intermediate | pods 1–2 complete, super-spines toward pods 1–2 | pod 3 (unnumbered tier, ASN, EVPN, VLANs) and its super-spine integration | ✅ verified (14 pre-built passing, 14 to build) |
+| `cvx-clos5` | Intermediate | pod 1 complete, super-spines toward pod 1 | pod 2 and its super-spine integration | to do |
+| `ceos-dragonfly` | Intermediate | each group's local links and OSPF | global links, inter-group routing, diameter | to do |
+| `n9k-clos` | Intermediate+ | interfaces, MTU, OSPF underlay, vPC domain / peer-link / keepalive / Po1, QoS | PIM + anycast RP, EVPN with RRs, multicast BUM, IRB, anycast VTEP, TRM, border | to do |
+| `ceos-dci` | Advanced | both site fabrics, wan1; BGWs as plain site members | WAN handoff, loopback filtering, Multi-Site domains, VTEP hiding, DCI MTU | ✅ verified (6 pre-built passing, 9 to build) |
+| `ceos-rail` | Advanced | spines and every leaf's unnumbered underlay | rail server subnets, 8-way ECMP, rail locality, RoCE classification | to do |
+| `cvx-ai-pod` | Advanced | compute fabric (all 3 tiers) and rail server ports | front-end fabric separation, RoCE lossless, adaptive routing | to do |
+| `n9k-multisite` | Advanced | both site fabrics | anycast BGWs, DCI core, Multi-Site | new |
+| `mv-interop` | Advanced | spine underlay, each vendor's leaf-pair basics | cross-vendor EVPN: RD/RT formats, MLAG / vPC / EVPN-MH interop | new |
+| `mv-dci` | Advanced | site A (cEOS) and site B (N9Kv) fabrics | the RFC 9014 / Multi-Site gateway between vendors | new |
+
 ## Images (no new downloads needed)
 | Image | Build | Container image |
 |---|---|---|

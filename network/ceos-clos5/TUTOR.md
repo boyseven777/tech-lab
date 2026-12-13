@@ -18,6 +18,9 @@ summary: TUTOR-ONLY notes for ceos-clos5 — task→check map, diagnostic questi
 - Spines in a pod share an ASN: routes from p1s1 reflected by ss1 back into pod 1 via p1s2 are dropped (AS loop) — that's the point: no valley paths.
 - EVPN: `next-hop-unchanged` at both spine tiers is the portable, vendor-neutral config (FRR/NX-OS rewrite the next hop on eBGP without it). cEOS keeps the EVPN next hop on eBGP even without it, so on this lab removing it changes nothing: a good "why is this line here?" question. Extended communities (RTs) must be sent at every tier.
 
+## Scaffolding (intermediate lab)
+Start configs pre-build pods 1–2 and the super-spines' side towards them (`tools/gen.py` `BUILT = (1, 2)`). Pod 3 starts management-only. Checks that only touch pods 1–2 pass from the start; everything involving pod 3 is the learner's work. Make the learner explain pod 1's config (ASN sharing, unnumbered sessions, next-hop-unchanged) before typing pod 3. Pod 3 is pattern replication with understanding, not copy-paste: ask "why this ASN?" for each pod-3 device.
+
 ## Diagnostic questions
 1. Count the paths from p1l1 to p3l4's VTEP. Where does ECMP fan out and where does it collapse?
 2. What does RFC 5549 change in the BGP UPDATE, and what does the data plane do with an IPv6 next hop for an IPv4 prefix?

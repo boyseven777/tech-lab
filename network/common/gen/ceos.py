@@ -103,3 +103,11 @@ topology:
 def host_node(name: str, mgmt: str, args: str) -> str:
     return (f'    {name}: {{ kind: linux, mgmt-ipv4: {mgmt}, binds: [ "hosts/host.sh:/host.sh:ro" ], '
             f'exec: [ "sh /host.sh {args}" ] }}\n')
+
+
+def prebuilt(cfg: str, what: str) -> str:
+    """A solution config reused as a scaffolded start config: relabel the first header line so the
+    learner's file says 'start config (pre-configured: <what>)' instead of 'REFERENCE SOLUTION (spoilers)'."""
+    first, rest = cfg.split("\n", 1)
+    first = first.replace("REFERENCE SOLUTION", "start config").replace("(spoilers)", f"(pre-configured: {what})")
+    return first + "\n" + rest

@@ -19,6 +19,9 @@ summary: TUTOR-ONLY notes for ceos-dci — task→check map, diagnostic question
 - VRF RED on the BGW needs **an L3 interface (Loopback100)**: an interface-less VRF stays inactive on EOS → no EVPN import → no type-5 re-origination (seen while building this lab).
 - Underlay route-map `ONLY-OWN-LOOPBACKS` both towards the WAN and towards the spine: the WAN and the other site only ever see BGW loopbacks.
 
+## Scaffolding (advanced lab)
+Start configs pre-build both site fabrics and wan1; bgwA/bgwB start as site members only (`tools/gen.py` `bgw_start`). At the start only the site-session line of check 01 passes; the WAN lines of check 01 and checks 02-05 are the learner's work. Use task 1 as a read-and-explain warm-up. Don't let the learner re-type the site fabric.
+
 ## Diagnostic questions
 1. What exactly does "VTEP hiding" buy you when site B has 200 leaves?
 2. A host in site A ARPs for a host in site B on the stretched VLAN. Trace the frame: which VTEPs encapsulate/decapsulate it?

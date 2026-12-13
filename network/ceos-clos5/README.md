@@ -65,12 +65,22 @@ flowchart TB
 | Pod VLAN p10 | 10.1p.0.0/24, VNI 10p10, **only** on pod p's leaves |
 | Hosts | h<p><n>: leaves 1–2 → VLAN 10 10.10.10.<p><n>; leaves 3–4 → pod VLAN 10.1p.0.<n> |
 
+## What's pre-configured (intermediate lab)
+This lab is about **scaling a 5-stage fabric**, so you add a pod to a running one:
+
+| Pre-configured | You build |
+|---|---|
+| pods 1 and 2: spines and leaves with the unnumbered tier, ASNs, EVPN and VLANs | pod 3: p3s1, p3s2, p3l1–p3l4 (they start management-only) |
+| ss1 / ss2 with their links and sessions to pods 1–2 | the super-spines' links and sessions to pod 3 |
+
+Study pods 1–2 first (`show running-config`, `show ip bgp summary`): they're your template, and tasks 1–2 ask you to explain them.
+
 ## Tasks
 | # | Goal | Done when |
 |---|---|---|
-| 1 | **5-stage underlay:** numbered super-spine tier, **unnumbered** spine–leaf tier | every leaf reaches every VTEP over both pod spines; 9000-byte DF ping across 5 stages |
+| 1 | **5-stage underlay:** read the numbered super-spine tier and the **unnumbered** spine–leaf tier in pods 1–2, then build both for pod 3 | every leaf reaches every VTEP over both pod spines; 9000-byte DF ping across 5 stages |
 | 2 | **ASN scheme:** justify shared ASN per pod-spine pair vs unique leaf ASNs | you can explain which paths AS-path loop prevention kills, and why that's wanted |
-| 3 | **Multi-tier EVPN:** leaf → pod spine → super-spine | remote-pod type-3 routes keep the *original* VTEP as next hop |
+| 3 | **Multi-tier EVPN** for pod 3: leaf → pod spine → super-spine | remote-pod type-3 routes keep the *original* VTEP as next hop |
 | 4 | **Stretch vs route:** VLAN 10 everywhere, pod VLANs routed | h11 ↔ h31 (bridged across pods), h13 ↔ h33 (routed) |
 | 5 | **Route-target scope:** pod VLANs stay in their pod | a pod-3 leaf has no MAC-VRF for VNI 10110 |
 | 6 | *Scale drill:* add many MACs/hosts on one leaf (`lab exec h11 "macgen 200"`) and measure EVPN state per tier | discuss RT constraint (RFC 4684), route counts, convergence |

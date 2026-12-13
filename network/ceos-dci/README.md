@@ -34,10 +34,21 @@ flowchart LR
 | VRF RED, L3VNI 50001 | VLAN 10 10.10.10.0/24 (VNI 10010) **stretched** · VLAN 20 10.10.20.0/24 (VNI 10020) site-local | VLAN 10 stretched · VLAN 30 10.10.30.0/24 (VNI 10030) site-local |
 | Hosts | hA1 10.10.10.11 · hA2 10.10.20.12 | hB1 10.10.10.21 · hB2 10.10.30.22 |
 
+## What's pre-configured (advanced lab)
+This lab is about the **DCI**, so you don't rebuild what the earlier labs taught:
+
+| Pre-configured | You build |
+|---|---|
+| Both site fabrics: spines and leaves with underlay, EVPN, VLANs, VRF RED and anycast gateways | everything that makes bgwA and bgwB **gateways**: WAN link and eBGP, loopback filtering, VXLAN, VLAN 10, VRF RED, the remote EVPN domain |
+| bgwA / bgwB as plain site members: site link, loopbacks, underlay + EVPN to their spine | |
+| wan1, the provider: its side of the WAN is not yours to change | |
+
+Start by reading what's there (`show running-config`, `show bgp evpn summary`): task 1 asks you to explain it.
+
 ## Tasks
 | # | Goal | Done when |
 |---|---|---|
-| 1 | **Per-site fabric:** underlay + EVPN overlay in each site | leaves in a site reach each other; type-3 routes inside the site |
+| 1 | **Read the site fabric** (pre-configured): explain the ASN plan, which EVPN sessions exist and why the BGW is already an EVPN peer of its spine | you can say what each site advertises today and why nothing crosses the WAN yet |
 | 2 | **WAN handoff:** BGWs peer with wan1; only the BGWs' own loopbacks may enter the WAN (and come back into the sites) | wan1 holds 4 BGW loopbacks and nothing else |
 | 3 | **Multi-Site gateways:** EVPN between bgwA and bgwB as a *remote domain*, re-originating L2 and L3 routes | hA1 ↔ hB1 (stretched), hA2 ↔ hB2 (routed) |
 | 4 | **VTEP hiding:** prove a site-A leaf never tunnels to a site-B VTEP | leafA1 sees hB1's MAC behind bgwA |

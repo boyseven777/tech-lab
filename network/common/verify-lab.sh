@@ -21,6 +21,17 @@ converge() { # wait until `lab check all` passes (max $1 s)
 
 t0=$SECONDS
 if "$LAB" up "$L" --start >/dev/null; then step "start configs boot" "PASS ($((SECONDS - t0))s)"; else step "start configs boot" FAIL; fi
+# Scaffolding (PLAN.md): give pre-built layers time to converge, then report the start state. It must
+# leave work for the learner (>=1 failing check); the passing count shows what the start pre-builds.
+best=-1
+for i in 1 2 3 4 5 6; do
+  "$LAB" check all >/tmp/verify-$L-start.log 2>&1
+  p=$(grep -c "^  PASS" /tmp/verify-$L-start.log); f=$(grep -c "^  FAIL" /tmp/verify-$L-start.log)
+  (( p > best )) && { best=$p; bf=$f; cp /tmp/verify-$L-start.log /tmp/verify-$L-start.best; }
+  sleep 30
+done
+if (( bf > 0 )); then step "start state leaves work for the learner" "PASS ($best pre-built passing, $bf to build)"
+else step "start state leaves work for the learner" "FAIL (all $best checks already pass)"; fi
 "$LAB" pause --discard
 
 t0=$SECONDS

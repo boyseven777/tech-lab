@@ -176,6 +176,42 @@ route-map ONLY-OWN-LOOPBACKS permit 10
     return c
 
 
+def bgw_start(name: str, site: str) -> str:
+    """Scaffolded start for a BGW: a plain member of its site (site link, loopbacks, underlay + EVPN to the
+    spine). The learner adds the WAN handoff, loopback filtering, Multi-Site domains and VTEP hiding."""
+    d = ALL[name]; sp = ALL[f"spine{site}"]; me_site, mine = p2p(site, d["idx"])
+    c = ceos.header(LAB, name, d["mgmt"], GW, "start config", "(pre-configured: site member only - you build the gateway)") + ceos.BFD
+    c += f"interface Ethernet1\n   description spine{site}\n   mtu 9214\n   no switchport\n   ip address {mine}/31\n!\n"
+    c += f"interface Loopback0\n   ip address {d['lo0']}/32\n!\ninterface Loopback1\n   description VTEP\n   ip address {d['vtep']}/32\n!\nip routing\n!\n"
+    c += f"""router bgp {d['asn']}
+   router-id {d['lo0']}
+   no bgp default ipv4-unicast
+   maximum-paths 4 ecmp 4
+   neighbor SPINE peer group
+   neighbor SPINE remote-as {sp['asn']}
+   neighbor SPINE bfd
+   neighbor SPINE send-community
+   neighbor EVPN peer group
+   neighbor EVPN remote-as {sp['asn']}
+   neighbor EVPN update-source Loopback0
+   neighbor EVPN ebgp-multihop 3
+   neighbor EVPN send-community extended
+   neighbor {me_site} peer group SPINE
+   neighbor {sp['lo0']} peer group EVPN
+   !
+   address-family evpn
+      neighbor EVPN activate
+   !
+   address-family ipv4
+      neighbor SPINE activate
+      network {d['lo0']}/32
+      network {d['vtep']}/32
+!
+end
+"""
+    return c
+
+
 def wan() -> str:
     d = ALL["wan1"]
     c = ceos.header(LAB, "wan1", d["mgmt"], GW) + ceos.BFD
@@ -215,8 +251,14 @@ if __name__ == "__main__":
         for n in (f"leaf{s}1", f"leaf{s}2", f"bgw{s}"):
             ceos.write(sol / f"{n}.cfg", vtep(n, s))
     ceos.write(sol / "wan1.cfg", wan())
-    for n, d in ALL.items():
-        ceos.write(st / f"{n}.cfg", ceos.start(LAB, n, d["mgmt"], GW))
+    # Scaffolding (advanced lab): both site fabrics and the provider WAN come pre-built; the BGWs start as
+    # plain site members, so the hands-on work is the DCI itself (tasks 2-5)
+    for s_ in SITES:
+        ceos.write(st / f"spine{s_}.cfg", ceos.prebuilt(spine(s_), "site fabric"))
+        for n in (f"leaf{s_}1", f"leaf{s_}2"):
+            ceos.write(st / f"{n}.cfg", ceos.prebuilt(vtep(n, s_), "site fabric"))
+        ceos.write(st / f"bgw{s_}.cfg", bgw_start(f"bgw{s_}", s_))
+    ceos.write(st / "wan1.cfg", ceos.prebuilt(wan(), "provider WAN - not yours to change"))
     ceos.write(LAB_DIR / "topo.clab.yml", topology())
     ceos.copy_host_script(LAB_DIR)
     ceos.write(LAB_DIR / "lab.env", 'VENDOR=arista\nRAM_GB=18\nDESC="DCI: two EVPN sites, Multi-Site / RFC 9014 gateways, Multi-Pod vs Multi-Site, Inter-AS options"\n')

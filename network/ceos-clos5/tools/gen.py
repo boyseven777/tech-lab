@@ -49,10 +49,11 @@ def vlans_of(p: int) -> dict[int, tuple[str, int]]:
     return {10: ("10.10.10.1/24", 10010), 100 * p + 10: (f"10.1{p}.0.1/24", 10000 + 100 * p + 10)}
 
 
-def super_spine(name: str) -> str:
+def super_spine(name: str, pods=PODS) -> str:
     x = int(name[-1]); d = SS[name]
+    sp = {s: sd for s, sd in SP.items() if sd["pod"] in pods}
     c = ceos.header(LAB, name, d["mgmt"], GW) + ceos.BFD
-    for s, sd in SP.items():
+    for s, sd in sp.items():
         k = k_of(sd["pod"], sd["j"])
         c += f"interface Ethernet{k}\n   description {s}\n   mtu 9214\n   no switchport\n   ip address 10.1.{x}.{2 * (k - 1)}/31\n!\n"
     c += f"interface Loopback0\n   ip address {d['lo0']}/32\n!\nip routing\n!\n"
@@ -69,7 +70,7 @@ def super_spine(name: str) -> str:
    neighbor EVPN next-hop-unchanged
    neighbor EVPN send-community extended
 """
-    for s, sd in SP.items():
+    for s, sd in sp.items():
         k = k_of(sd["pod"], sd["j"])
         c += (f"   neighbor 10.1.{x}.{2 * (k - 1) + 1} peer group SPINES\n   neighbor 10.1.{x}.{2 * (k - 1) + 1} remote-as {sd['asn']}\n"
               f"   neighbor {sd['lo0']} peer group EVPN\n   neighbor {sd['lo0']} remote-as {sd['asn']}\n")
@@ -216,8 +217,16 @@ if __name__ == "__main__":
         ceos.write(sol / f"{nm}.cfg", spine(nm))
     for nm in LF:
         ceos.write(sol / f"{nm}.cfg", leaf(nm))
-    for nm, d in {**SS, **SP, **LF}.items():
-        ceos.write(st / f"{nm}.cfg", ceos.start(LAB, nm, d["mgmt"], GW))
+    # Scaffolding (intermediate lab): pods 1-2 and the super-spines' side towards them come pre-built;
+    # the learner builds pod 3 and integrates it into the super-spine tier
+    BUILT = (1, 2)
+    for nm in SS:
+        ceos.write(st / f"{nm}.cfg", ceos.prebuilt(super_spine(nm, BUILT), "pods 1-2 attached - you add pod 3"))
+    for nm, d in {**SP, **LF}.items():
+        if d["pod"] in BUILT:
+            ceos.write(st / f"{nm}.cfg", ceos.prebuilt(spine(nm) if nm in SP else leaf(nm), f"pod {d['pod']}"))
+        else:
+            ceos.write(st / f"{nm}.cfg", ceos.start(LAB, nm, d["mgmt"], GW))
     ceos.write(LAB_DIR / "topo.clab.yml", topology())
     ceos.copy_host_script(LAB_DIR)
     ceos.write(LAB_DIR / "lab.env", 'VENDOR=arista\nRAM_GB=34\nDESC="5-stage Clos: super-spine, 3 pods, BGP unnumbered (RFC 5549), RT filtering, scale"\n')
