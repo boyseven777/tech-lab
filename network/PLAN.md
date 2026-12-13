@@ -25,7 +25,7 @@ Basic labs start from scratch. The harder the lab, the more prerequisite layers 
 | `ceos-clos5` | Intermediate | pods 1–2 complete, super-spines toward pods 1–2 | pod 3 (unnumbered tier, ASN, EVPN, VLANs) and its super-spine integration | ✅ verified (14 pre-built passing, 14 to build) |
 | `cvx-clos5` | Intermediate | pod 1 complete, super-spines toward pod 1 | pod 2 and its super-spine integration | ✅ verified (9 pre-built passing, 26 to build) |
 | `ceos-dragonfly` | Intermediate | each group's local links and OSPF | global links, inter-group routing, diameter | ✅ verified (6 pre-built passing, 11 to build) |
-| `n9k-clos` | Intermediate+ | interfaces, MTU, OSPF underlay, vPC domain / peer-link / keepalive / Po1, QoS | PIM + anycast RP, EVPN with RRs, multicast BUM, IRB, anycast VTEP, TRM, border | to do |
+| `n9k-clos` | Intermediate+ | interfaces, MTU, OSPF underlay, vPC domain / peer-link / keepalive / Po1, QoS | PIM + anycast RP, EVPN with RRs, multicast BUM, IRB, anycast VTEP, TRM, border | ✅ verified (11 pre-built passing, 31 to build) |
 | `ceos-dci` | Advanced | both site fabrics, wan1; BGWs as plain site members | WAN handoff, loopback filtering, Multi-Site domains, VTEP hiding, DCI MTU | ✅ verified (6 pre-built passing, 9 to build) |
 | `ceos-rail` | Advanced | spines and every leaf's unnumbered underlay | rail server subnets, 8-way ECMP, rail locality, RoCE classification | ✅ verified (8 pre-built passing, 11 to build) |
 | `cvx-ai-pod` | Advanced | compute fabric (all 3 tiers) and rail server ports | front-end fabric separation, RoCE lossless, adaptive routing | ✅ verified (20 pre-built passing, 22 to build) |

@@ -14,6 +14,9 @@ summary: TUTOR-ONLY notes for n9k-clos (task-to-check map, subskills, diagnostic
 | 6 | `06-trm` | overlay: TRM / MVPN (RT 6–7), tenant RP |
 | 7 | `07-qos-roce` | qos: DSCP classification, PFC no-drop class, CNP priority |
 
+## Scaffolding (intermediate+ lab)
+`tools/gen.py` `start_of()` filters the solution: it keeps features, boot, OSPF underlay, interfaces, loopbacks (no VTEP secondary), vPC and host ports, and VLANs without vn-segment. It drops PIM, RPs, VNIs, NVE, VRFs, SVIs, BGP, TRM, border sub-interfaces and QoS. At the start OSPF and vPC adjacency are up; everything overlay is the learner's. Ask first why the underlay is OSPF + iBGP here when the cEOS labs used eBGP everywhere.
+
 ## Diagnostic questions (pick 3–5, easy to hard)
 1. This fabric uses OSPF for the underlay and iBGP for the overlay. Why not eBGP everywhere, as in the cEOS labs? What does the RR design change?
 2. A new host ARPs in VLAN 10 on leaf3. Trace that broadcast: which group, which RP, which tree does it travel on?

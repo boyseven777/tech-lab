@@ -62,13 +62,24 @@ flowchart TB
 | h3 | leaf3 Eth1/4 | — | 10.10.20.13/24 → .1 | 20 |
 | wan1 | border1 Eth1/3 | — | RED "internet" 198.51.100.1, BLUE 203.0.113.1, default route per VRF | — |
 
+## What's pre-configured (intermediate+ lab)
+This lab is about the **NX-OS VXLAN EVPN overlay**, so the plumbing is already done:
+
+| Pre-configured | You build |
+|---|---|
+| features, boot variable, all fabric interfaces with /31s, MTU, OSPF `UNDERLAY` and loopbacks (VTEP primary address only) | PIM sparse-mode and the anycast RP |
+| vPC on leaf1/leaf2: keepalive, domain, peer-link Po10, vPC 1 to h1 | the anycast VTEP (secondary 10.254.1.12), `advertise virtual-rmac`, `advertise-pip` |
+| host ports and VLANs 10/20 (without VNIs), border1's physical link to wan1 | VNIs, NVE with multicast groups, VRF RED/BLUE + L3VNIs, anycast gateways, iBGP EVPN/MVPN with the spine RRs, TRM, border VRF-lite, RoCE QoS |
+
+Start by reading it (`show running-config`, `show ip ospf neighbors`, `show vpc brief`): the tutor will ask you to explain why the underlay is OSPF here.
+
 ## Tasks
 | # | Goal | Done when |
 |---|---|---|
-| 1 | **Underlay:** OSPF p2p, PIM sparse-mode, anycast RP on both spines, jumbo MTU | 4 OSPF and 4 PIM neighbors per spine; every VTEP sees RP 10.254.254.1; 8972-byte DF ping from each spine to a leaf |
+| 1 | **Underlay:** read the pre-built OSPF p2p underlay, then add PIM sparse-mode and the anycast RP on both spines | 4 OSPF and 4 PIM neighbors per spine; every VTEP sees RP 10.254.254.1; 8972-byte DF ping from each spine to a leaf |
 | 2 | **EVPN overlay with RRs + multicast BUM** | spines reflect EVPN for 4 clients; leaf3's L2VNIs are Up on their groups; VTEPs discovered via BGP |
 | 3 | **L2VNI + symmetric IRB** | h1 ↔ h2 bridged (also with an 8900-byte payload); h1 → h3 routed; host routes via the anycast VTEP |
-| 4 | **vPC + anycast VTEP** | peer adjacency OK, keepalive alive, vPC 1 up and consistent on both, NVE sourced from secondary 10.254.1.12 |
+| 4 | **vPC + anycast VTEP:** the vPC pair is pre-built; make both peers one VTEP | peer adjacency OK, keepalive alive, vPC 1 up and consistent on both, NVE sourced from secondary 10.254.1.12 |
 | 5 | **North-south VRF-lite** | eBGP per VRF up on border1; RED reaches 198.51.100.1 and not 203.0.113.1; leaves get the default route via border1 |
 | 6 | **TRM** | a multicast ping from h1 to 226.1.1.1 gets answers from h3; (S,G) built by ngmvpn |
 | 7 | **RoCE QoS** (config + show only) | classifier and no-drop network-qos present and attached |
