@@ -12,6 +12,9 @@ summary: TUTOR-ONLY notes for cvx-clos5 (task-to-check map, subskills, diagnosti
 | 4 | `04-vni-scope` | overlay/security: VNI scope, routed vs bridged reachability, RT import |
 | 5 | `05-roce` | qos: lossless RoCE profile (PFC prio 3, ECN) |
 
+## Scaffolding (intermediate lab)
+Start configs pre-build pod 1 and the super-spines' side towards it (`tools/gen.py` `BUILT = (1,)`, scripts in `configs/nvue-start/`, exported by `common/cvx-build-solution.sh cvx-clos5 start`). Pod 2 starts with only a hostname. Make the learner explain pod 1 (shared pod-spine ASN, `remote-as external`, why VLAN 110 is pod-local) before building pod 2.
+
 ## Diagnostic questions (pick 3–5, easy to hard)
 1. Why do both spines of a pod share one ASN, while every leaf has its own? What would a pod-1 route look like if it came back into pod 1 via ss1?
 2. p1l1 learns p2l1's loopback. How many equal paths should it have, and through which tiers?

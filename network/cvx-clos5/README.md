@@ -72,6 +72,16 @@ Every fabric link is **BGP unnumbered**: no IPv4 addresses on fabric links.
 | h22 | p2l2 swp3 | 10.12.0.22/24 → .1 | 210 |
 | h23 | p2l3 swp3 | 10.12.0.23/24 → .1 | 210 |
 
+## What's pre-configured (intermediate lab)
+This lab is about **growing a 5-stage fabric**, so pod 1 is already running and you add pod 2:
+
+| Pre-configured | You build |
+|---|---|
+| pod 1: p1s1, p1s2, p1l1–p1l3 with underlay, EVPN, VLANs 10 and 110, VRF RED, RoCE | pod 2: p2s1, p2s2, p2l1–p2l3 (they start with only a hostname) |
+| ss1 / ss2 with their swp1-2 sessions to pod 1 | the super-spines' swp3-4 sessions to pod 2 |
+
+Read pod 1 first (`nv config show`, `sudo vtysh -c 'show bgp summary'`): it's your template, and the tutor will ask you to explain it.
+
 ## Tasks
 | # | Goal | Done when |
 |---|---|---|

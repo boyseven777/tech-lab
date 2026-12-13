@@ -56,9 +56,10 @@ def bgp_common(asn: int, lo: str, ports: str, neighbors) -> list:
     return c
 
 
-def nv_ss(name: str) -> str:
+def nv_ss(name: str, pods=PODS) -> str:
     lo, _m = SS[name]
-    return "\n".join([f"nv set system hostname {name}"] + bgp_common(65000, lo, "swp1-4", range(1, 5))) + "\n"
+    n = 2 * len(pods)  # super-spine swp1-2 -> pod 1 spines, swp3-4 -> pod 2 spines
+    return "\n".join([f"nv set system hostname {name}"] + bgp_common(65000, lo, f"swp1-{n}", range(1, n + 1))) + "\n"
 
 
 def nv_pspine(name: str) -> str:
@@ -130,8 +131,23 @@ if __name__ == "__main__":
         ceos.write(LAB_DIR / "configs" / "nvue" / f"{n}.sh", nv_pspine(n))
     for n in LEAVES:
         ceos.write(LAB_DIR / "configs" / "nvue" / f"{n}.sh", nv_leaf(n))
+    # Scaffolding (intermediate lab): pod 1 and the super-spines' side towards it come pre-built; the learner
+    # builds pod 2. configs/nvue-start/ holds those scripts; `common/cvx-build-solution.sh cvx-clos5 start`
+    # exports them to configs/start/*.yaml (an existing export is never overwritten here)
+    BUILT = (1,)
+    for n in SS:
+        ceos.write(LAB_DIR / "configs" / "nvue-start" / f"{n}.sh", nv_ss(n, BUILT))
+    for n in PSPINES:
+        if PSPINES[n][0] in BUILT:
+            ceos.write(LAB_DIR / "configs" / "nvue-start" / f"{n}.sh", nv_pspine(n))
+    for n in LEAVES:
+        if LEAVES[n][0] in BUILT:
+            ceos.write(LAB_DIR / "configs" / "nvue-start" / f"{n}.sh", nv_leaf(n))
     for n in [*SS, *PSPINES, *LEAVES]:  # blank start: hostname only (management is set up by vrnetlab)
-        ceos.write(LAB_DIR / "configs" / "start" / f"{n}.yaml", f"- set:\n    system:\n      hostname: {n}\n")
+        f = LAB_DIR / "configs" / "start" / f"{n}.yaml"
+        scaffolded = (LAB_DIR / "configs" / "nvue-start" / f"{n}.sh").exists()
+        if not (scaffolded and f.exists() and f.stat().st_size > 200):
+            ceos.write(f, f"- set:\n    system:\n      hostname: {n}\n")
     ceos.write(LAB_DIR / "topo.clab.yml", topology())
     ceos.copy_host_script(LAB_DIR)
     ceos.write(LAB_DIR / "lab.env", 'VENDOR=nvidia\nRAM_GB=30\nDESC="Cumulus NVUE 5-stage: super-spines, 2 pods, BGP unnumbered + EVPN, stretched and pod-local VNIs, RoCE"\n')
