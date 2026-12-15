@@ -1,6 +1,6 @@
 ---
 summary: Fabric tutor saved state (skill map, misconceptions, labs)
-last_session: 2026-12-14
+last_session: 2026-12-15
 ---
 # Fabric tutor progress
 ## Skill map
@@ -12,6 +12,7 @@ last_session: 2026-12-14
 | underlay | routed / no-STP · ECMP | 3 (placed) | 2026-12-14 | diag Q1 |
 | underlay | eBGP ASN schemes | 1 (placed) | 2026-12-14 | diag Q8: chose unique spine ASNs, described shared-ASN drop |
 | overlay | VXLAN basics · flood-and-learn | 2 | 2026-12-14 | after primer: unknown-unicast flood + data-plane learning (inner src MAC -> outer src IP) correct; derived HER unprompted (N-1 copies). 3/5 needs lab |
+| overlay | EVPN RT3 (IMET) | 3 | 2026-12-15 | didn't know static flood list origin (taught); then correct: per-VNI flood list excludes leaf w/o VNI; unprompted: RT3 triggered by VLAN<>VNI config, not host presence. 4/5 needs lab-check |
 | overlay | EVPN ARP suppression | 0 (placed) | 2026-12-14 | diag Q2: don't know |
 | redundancy | MLAG/vPC + LACP | 3 (placed) | 2026-12-14 | diag Q3: correct, no ESI-LAG mention |
 | security | RT/RD · route leaking | 3 (placed) | 2026-12-14 | diag Q4: import/export leaking correct |
@@ -32,7 +33,9 @@ last_session: 2026-12-14
 |---|---|---|---|
 ## Next session
 - Domain order agreed: 1 overlay (VXLAN -> EVPN RT2/RT3 -> ARP suppression), 2 underlay eBGP ASN schemes, 3 dci.
-- Resume at pending question (unanswered): with HER, where does leaf1's list of the 99 remote VTEPs come from in pure flood-and-learn, and what breaks operationally when leaf 101 is added? (Leads to EVPN RT3 / IMET.)
-- Then: EVPN RT2 (MAC/IP), RT3, ARP suppression theory -> lab (ask vendor; ceos-clos3 / cvx / n9k all teach it).
+- Covered 2026-12-15: static HER flood list (manual, N^2, silent miss on leaf add) -> EVPN RT3 auto-builds per-VNI flood list.
+- Resume at pending question (unanswered): if a leaf advertised its locally learned hosts over BGP, what fields must that route carry so a remote leaf can unicast straight to the host without flooding? (Owner should derive RT2: MAC, IP, VNI/RT, next-hop VTEP, RD, seq.)
+- Then: RT2 -> ARP suppression theory -> lab (ask vendor; ceos-clos3 / cvx / n9k all teach it); lab-check to lift VXLAN + RT3 above 3.
+- Teaching style: owner wants rendered diagrams (show_widget SVG / mermaid), never ASCII, only when they help.
 - Mode: theory-then-lab loops; owner may drill theory remotely (H items capped at 3/5 without lab-check).
 - Diagnostic unassessed: 3/5-stage, breakout, OOB, Dragonfly, OSPF/IS-IS, BFD, RFC 5549, PIC, DLB, EVPN RT1-5/IRB/anycast GW, OISM/PIM, ESI-LAG, DF, VRF-Lite, CoPP, MACsec, Inter-AS, ECN detail, Ansible/Batfish/ZTP.
