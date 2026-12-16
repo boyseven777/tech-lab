@@ -35,6 +35,7 @@ last_session: 2026-12-16
 | Lab | Saved work | Last task | Notes |
 |---|---|---|---|
 ## Next session
+- Next session host: **win11-workstation** (lab mode). Owner paused on macbook-pro 2026-12-16 (no Containerlab) and wants to continue topic + lab there.
 - Domain order agreed: 1 overlay (VXLAN -> EVPN RT2/RT3 -> ARP suppression), 2 underlay eBGP ASN schemes, 3 dci.
 - Covered 2026-12-15: static HER flood list (manual, N^2, silent miss on leaf add) -> EVPN RT3 auto-builds per-VNI flood list.
 - Covered 2026-12-16: RT2 anatomy (NLRI vs attributes), RT2 -> VXLAN packet fields, aging (RT2 tied to originating leaf's MAC/ARP timers, remote leaves don't age, RT3 never ages).
