@@ -1,6 +1,6 @@
 ---
 summary: Fabric tutor saved state (skill map, misconceptions, labs)
-last_session: 2026-12-17
+last_session: 2026-12-18
 ---
 # Fabric tutor progress
 ## Skill map
@@ -13,11 +13,11 @@ last_session: 2026-12-17
 | underlay | eBGP ASN schemes | 3 | 2026-12-17 | unprompted x2: shared spine ASN -> spine drops leaf-transit path (good, no valley); shared leaf ASN -> leaf drops, fix allowas-in. Missed as-override + 4-byte private ASNs (taught). Theory cap 3/5 |
 | overlay | VXLAN basics · flood-and-learn | 3 | 2026-12-17 | unprompted x2: silent host -> unknown-unicast flood to VNI flood list; receive-only collector -> persistent flood. Regression: forgot MAC learning uses src MAC (knew it 12-14). Theory cap 3/5 until lab-check |
 | overlay | EVPN RT3 (IMET) | 3 | 2026-12-15 | didn't know static flood list origin (taught); then correct: per-VNI flood list excludes leaf w/o VNI; unprompted: RT3 triggered by VLAN<>VNI config, not host presence. 4/5 needs lab-check |
-| overlay | EVPN RT2 (MAC/IP) | 2 | 2026-12-17 | src-MAC learning re-taught 12-17; later same day applied it unprompted (TCP ACK refresh, ARP-reply -> RT2). Promised: cold recall next session lifts to 3 |
+| overlay | EVPN RT2 (MAC/IP) | 3 | 2026-12-18 | cold recall: trigger (GARP -> RT2) + ARP suppression flow right; missed VNI in RT2, said RT2 rides flood list and unicast outer IP/VNI come from RT3 (corrected); re-test RT2 vs RT3 per frame type correct. Theory cap 3/5 |
 | overlay | EVPN ARP suppression | 3 | 2026-12-17 | derived local proxy reply from RT2 MAC+IP (1 scaffold Q); unprompted no-RT2 fallback (flood -> reply -> RT2 -> suppress). Mixed RT2 BGP update with flood list once. Theory cap 3/5 |
 | redundancy | MLAG/vPC + LACP | 3 (placed) | 2026-12-14 | diag Q3: correct, no ESI-LAG mention |
 | security | RT/RD · route leaking | 3 (placed) | 2026-12-14 | diag Q4: import/export leaking correct |
-| dci | L2-stretch risks | 1 (placed) | 2026-12-14 | diag Q5: answered bandwidth only |
+| dci | L2-stretch risks | 1 | 2026-12-18 | said a DC1 storm shows in DC2 as an RT2 surge with different RTs; taught: BUM storm crosses via flood list, one L2 failure domain across sites |
 | dci | BGW / Multi-Site | 0 (placed) | 2026-12-14 | diag Q5: don't know |
 | qos | lossless RoCEv2 PFC+ECN | 3 (placed) | 2026-12-14 | diag Q6: strong; ECN<PFC threshold, HOL |
 | automation | gNMI streaming | 2 (placed) | 2026-12-14 | diag Q9: frequency only, no push/on-change |
@@ -34,18 +34,22 @@ last_session: 2026-12-17
 | 2026-12-17 | overlay | Same-leaf senders to an unknown MAC stay local (leaf floods locally AND to all VTEPs) | self-corrected after narrow Q, re-test |
 | 2026-12-17 | overlay | Proposed ARP timeout 20 min vs MAC aging 5 min (gap stays open) | taught ARP < MAC aging, re-test |
 
-| 2026-12-17 | overlay | Said RT2 is advertised to the VNI flood list (control vs data plane mix) | open |
+| 2026-12-17 | overlay | Said RT2 is advertised to the VNI flood list (control vs data plane mix) | repeated in 12-18 cold check, then stated correctly (BGP via spines); re-test |
 | 2026-12-17 | underlay | Offered BGP confederation as an ASN-saving fix for shared leaf ASN | taught, re-test |
+
+| 2026-12-18 | overlay | Unicast VXLAN outer dst IP + VNI come from RT3 | corrected same session (RT2 = known unicast, RT3 = BUM), re-test |
+| 2026-12-18 | overlay | Flood list only used when RT2/ARP suppression are off | corrected (all BUM uses it), re-test |
+| 2026-12-18 | dci | Broadcast storm in a stretched VLAN shows up as an RT2 surge (different RTs) | open |
 
 ## Labs
 | Lab | Saved work | Last task | Notes |
 |---|---|---|---|
 ## Next session
-- Next session host: **win11-workstation** (lab mode). Paused on macbook-pro 2026-12-17.
-- Domain order agreed: overlay (done to theory cap) -> underlay eBGP ASN schemes (done to theory cap) -> dci (next).
-- Covered 2026-12-17: src-MAC learning; silent / receive-only hosts flood; ARP vs MAC-aging timers (host NUD probes vs router 4 h); TCP ACKs keep MAC fresh, idle sessions age out; ARP suppression incl. no-RT2 fallback; RT2 = BGP update, not flood list; eBGP shared-spine loop check, leaf outbound policy, shared leaf ASN (allowas-in / as-override / 4-byte private ASNs, RFC 7938).
-- Start with a cold RT2 recall check (no refresher), then dci: L2-stretch risks (1/5) and BGW / Multi-Site (0/5).
-- Labs on win11 (ask vendor each time): lab-check to lift VXLAN, RT3, ARP suppression, eBGP ASN above 3.
-- Teaching style: rendered diagrams (show_widget SVG), never ASCII, only when they help. Every scenario: table of host -> leaf, VLAN/VNI/subnet, ASNs, and every assumption (no hidden premises). Keep expected answers out of anything visible (no cat of this file, no hints in task list / next-step box, no "Expect:" lines here). Concede fair points plainly; don't nitpick wording the question didn't ask for.
+- Next session host: **win11-workstation** (lab mode). Paused on macbook-pro 2026-12-18 (owner tired).
+- Overlay (VXLAN, RT2, RT3, ARP suppression) and underlay eBGP ASN schemes are at the 3/5 theory cap: lab-check on win11 to go higher (ask vendor each time).
+- Covered 2026-12-18: RT2 travels over BGP via spines, flood list carries BUM frames; HER copies are separate IP packets routed by the underlay; RT2 = known unicast (next hop, VNI), RT3 = BUM; stretched-VLAN storm crosses DCI via flood list (one L2 failure domain).
+- Resume at pending question (unanswered): DC1 10.1.100.0/24 and DC2 10.2.100.0/24, L3-only DCI (RT5 or plain BGP, no stretched VNI); same storm on leaf 5 in DC1. What reaches DC2, and what does the app team give up vs the stretched design?
+- Then: dci BGW / Multi-Site (0/5).
+- Teaching style: direct feedback (quote the wrong phrase, give the correct fact, no riddles, define every term in a question). Every scenario: table of host -> leaf, VLAN/VNI/subnet, ASNs, routes held, every assumption. Rendered diagrams (show_widget SVG) when they help, never ASCII. Keep expected answers out of anything visible. Owner tires after ~1 h of dense Q&A: offer a pause.
 - Mode: theory-then-lab loops; H items capped at 3/5 without lab-check.
 - Diagnostic unassessed: 3/5-stage, breakout, OOB, Dragonfly, OSPF/IS-IS, BFD, RFC 5549, PIC, DLB, EVPN RT1/RT5/IRB/anycast GW, OISM/PIM, ESI-LAG, DF, VRF-Lite, CoPP, MACsec, Inter-AS, ECN detail, Ansible/Batfish/ZTP.
