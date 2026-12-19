@@ -1,6 +1,6 @@
 ---
 summary: Fabric tutor saved state (skill map, misconceptions, labs)
-last_session: 2026-12-18
+last_session: 2026-12-19
 ---
 # Fabric tutor progress
 ## Skill map
@@ -17,8 +17,8 @@ last_session: 2026-12-18
 | overlay | EVPN ARP suppression | 3 | 2026-12-17 | derived local proxy reply from RT2 MAC+IP (1 scaffold Q); unprompted no-RT2 fallback (flood -> reply -> RT2 -> suppress). Mixed RT2 BGP update with flood list once. Theory cap 3/5 |
 | redundancy | MLAG/vPC + LACP | 3 (placed) | 2026-12-14 | diag Q3: correct, no ESI-LAG mention |
 | security | RT/RD · route leaking | 3 (placed) | 2026-12-14 | diag Q4: import/export leaking correct |
-| dci | L2-stretch risks | 1 | 2026-12-18 | said a DC1 storm shows in DC2 as an RT2 surge with different RTs; taught: BUM storm crosses via flood list, one L2 failure domain across sites |
-| dci | BGW / Multi-Site | 0 (placed) | 2026-12-14 | diag Q5: don't know |
+| dci | L2-stretch risks | 2 | 2026-12-19 | L3-only DCI: storm stays in DC1 + trade-off (vMotion, new IP, DNS/MTTR) right unprompted; missed L2-adjacent clusters / shared VIP. Stretched-VLAN controls unknown -> taught (BPDU guard, selective VNIs, BUM rate-limit, ARP/UU suppression, dup-MAC detection, BGW) |
+| dci | BGW / Multi-Site | 0 | 2026-12-19 | intro taught 12-19 (separate fabrics, leaves see only local BGW, BGW = choke point); not yet assessed |
 | qos | lossless RoCEv2 PFC+ECN | 3 (placed) | 2026-12-14 | diag Q6: strong; ECN<PFC threshold, HOL |
 | automation | gNMI streaming | 2 (placed) | 2026-12-14 | diag Q9: frequency only, no push/on-change |
 ## Misconceptions to revisit
@@ -39,17 +39,17 @@ last_session: 2026-12-18
 
 | 2026-12-18 | overlay | Unicast VXLAN outer dst IP + VNI come from RT3 | corrected same session (RT2 = known unicast, RT3 = BUM), re-test |
 | 2026-12-18 | overlay | Flood list only used when RT2/ARP suppression are off | corrected (all BUM uses it), re-test |
-| 2026-12-18 | dci | Broadcast storm in a stretched VLAN shows up as an RT2 surge (different RTs) | open |
+| 2026-12-18 | dci | Broadcast storm in a stretched VLAN shows up as an RT2 surge (different RTs) | corrected 12-19 (L3 DCI answer), re-test |
 
 ## Labs
 | Lab | Saved work | Last task | Notes |
 |---|---|---|---|
 ## Next session
-- Next session host: **win11-workstation** (lab mode). Paused on macbook-pro 2026-12-18 (owner tired).
+- Next session host: **win11-workstation** (lab mode). Paused on macbook-pro 2026-12-19.
 - Overlay (VXLAN, RT2, RT3, ARP suppression) and underlay eBGP ASN schemes are at the 3/5 theory cap: lab-check on win11 to go higher (ask vendor each time).
-- Covered 2026-12-18: RT2 travels over BGP via spines, flood list carries BUM frames; HER copies are separate IP packets routed by the underlay; RT2 = known unicast (next hop, VNI), RT3 = BUM; stretched-VLAN storm crosses DCI via flood list (one L2 failure domain).
-- Resume at pending question (unanswered): DC1 10.1.100.0/24 and DC2 10.2.100.0/24, L3-only DCI (RT5 or plain BGP, no stretched VNI); same storm on leaf 5 in DC1. What reaches DC2, and what does the app team give up vs the stretched design?
-- Then: dci BGW / Multi-Site (0/5).
-- Teaching style: direct feedback (quote the wrong phrase, give the correct fact, no riddles, define every term in a question). Every scenario: table of host -> leaf, VLAN/VNI/subnet, ASNs, routes held, every assumption. Rendered diagrams (show_widget SVG) when they help, never ASCII. Keep expected answers out of anything visible. Owner tires after ~1 h of dense Q&A: offer a pause.
+- Covered 2026-12-19: L3-only DCI contains a storm, costs vMotion / IP-keeping failover / L2 clusters; stretched-VLAN controls (BPDU guard + storm control at access, selective VNI stretch, DCI BUM rate-limit, ARP + unknown-unicast suppression, dup-MAC detection, Multi-Site BGW); BGW intro.
+- Resume at pending question (unanswered): DC1 leaves 1-20 + BGW-1a/1b (one anycast VTEP IP), DC2 leaves 21-40 + BGW-2a/2b, VNI 10100 on every leaf, ingress replication. Leaf 3 flood-list entries without BGW vs with BGW, and how the difference contains a DC1 storm.
+- Then: more BGW / Multi-Site (DF election between BGWs, re-origination, RFC 9014), then the unassessed-diagnostic list.
+- Teaching style: direct feedback (quote the wrong phrase, give the correct fact, no riddles, define every term in a question). Every scenario: table of host -> leaf, VLAN/VNI/subnet, ASNs, routes held, every assumption. Rendered diagrams (show_widget SVG) when they help, never ASCII. Keep expected answers out of anything visible. Offer a pause after ~1 h of dense Q&A.
 - Mode: theory-then-lab loops; H items capped at 3/5 without lab-check.
 - Diagnostic unassessed: 3/5-stage, breakout, OOB, Dragonfly, OSPF/IS-IS, BFD, RFC 5549, PIC, DLB, EVPN RT1/RT5/IRB/anycast GW, OISM/PIM, ESI-LAG, DF, VRF-Lite, CoPP, MACsec, Inter-AS, ECN detail, Ansible/Batfish/ZTP.
