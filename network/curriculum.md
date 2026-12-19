@@ -64,16 +64,26 @@ Vendor columns come from the probes in [`common/probe/`](common/probe/) — re-r
 
 `*` = accepted in the probe; data-plane behaviour is verified when the lab that teaches it is built (row updated then).
 
-## Mandatory dual-vendor topics (owner decision 2026-12-20)
-Where the vendors' **architecture** differs (not just syntax), the tutor runs **both** labs back to back (pause one before starting the other) instead of asking for one vendor. Every other H/C topic: always ask which vendor. **No Juniper/Junos** — not in labs, not in theory tables.
+## Vendor policy (owner decisions 2026-12-20)
+Goals: **IMC onboarding** (Arista EOS + SONiC, RoCEv2, gNMI/OpenConfig) and **NCP-AIN** (NVIDIA Cumulus/Spectrum-X). Weighting: **Arista primary**, **Cumulus second**, SONiC once its probe is approved (deferred).
 
-| Topic | Why it differs | Labs (in order) |
+| Rule | Detail |
+|---|---|
+| Mandatory dual-vendor topics | Where the vendors' **architecture** differs, the tutor runs **both** labs back to back (pause one before starting the other) instead of asking — table below |
+| Every other H/C topic | Always ask which vendor; options are Arista and Cumulus (multi-vendor labs where relevant) |
+| **Cisco NX-OS: optional only** | Never mandatory, never offered by default. Use `n9k-*` / `mv-*` labs only when the owner asks. Cisco designs (Multi-Site BGW, vPC, TRM, MQC) appear as theory comparison rows. Labs and image are kept |
+| **No Juniper/Junos** | Not in labs, not in theory tables |
+
+| Mandatory topic | Why it differs | Labs (in order) |
 |---|---|---|
-| DCI gateway | Cisco Multi-Site BGW (site ID, anycast VIP/PIP, DF per VNI, fabric/DCI tracking) vs Arista RFC 9014 domain gateway (per-domain RD/RT, re-origination, D-PATH, ESI-based redundancy) | `n9k-multisite` + `ceos-dci`, then `mv-dci` |
-| MLAG vs vPC + VXLAN | Arista shared VTEP loopback, lighter consistency checks vs Cisco peer-keepalive, type-1 suspend, primary/secondary NVE IP, `advertise-pip`, orphan ports | `ceos-clos3` + `n9k-clos` |
-| Multicast overlay | Cisco TRM (separate BGP MVPN AF) vs Arista OISM (EVPN RT6/7/8, RFC 9625) | `n9k-clos` (H) + Arista config-only (C) |
-| Telemetry data models | Arista OpenConfig vs NX-OS-lite native DME paths vs Cumulus (no gNMI → OpenTelemetry) | add-on `telemetry` on each |
-| RoCE QoS config model | NX-OS three MQC policy types (qos / queuing / network-qos) vs Cumulus one `nv set qos roce` profile (Arista ✗) | `n9k-clos` + `cvx-ai-pod` (both C) |
+| MLAG + VXLAN | Arista MLAG (shared VTEP loopback, peer-link + heartbeat) vs Cumulus MLAG (`clagd`, peerlink + backup IP, anycast VTEP via NVUE) | `ceos-clos3` + `cvx-clos3` |
+| Telemetry data models | Arista gNMI with OpenConfig paths vs Cumulus (no gNMI server → OpenTelemetry) | add-on `telemetry` on each |
+
+| Single-vendor topic (was dual with Cisco) | Lab | Theory comparison |
+|---|---|---|
+| DCI gateway | `ceos-dci` (Arista RFC 9014) | Cisco Multi-Site BGW (site ID, VIP/PIP, DF per VNI, fabric/DCI tracking) |
+| Multicast overlay | Arista OISM config-only (C) | Cisco TRM (separate BGP MVPN AF) |
+| RoCE QoS config model | `cvx-ai-pod` (Cumulus `nv set qos roce`, C) | Arista RoCE QoS = config reading (cEOS ✗); Cisco MQC three policy types |
 
 ## Measured resources (2026-12-12, WSL 110 GB)
 | NOS | RAM / node | Boot to ready |

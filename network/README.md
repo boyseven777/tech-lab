@@ -42,7 +42,7 @@ Domains: `topology · underlay · overlay · redundancy · security · dci · qo
 |---|---|
 | 1 | `git pull`, reads `curriculum.md` + `notes/progress/fabric-tutor.md` (skill map, levels 0–5, misconceptions, last lab) |
 | 2 | Hands control to **`socratic-tutor`**: one question at a time, no lecturing; levels raised only after 2+ independent checks |
-| 3 | When a subskill is hands-on (**H**/**C** in the matrix) it proposes a lab; if the topic exists on several vendors it **always asks you which vendor** (cEOS / Cumulus / NX-OS / multivendor), except the **mandatory dual-vendor topics** in [`curriculum.md`](curriculum.md) (DCI gateway, MLAG/vPC, multicast overlay, telemetry models, RoCE QoS), where it runs both labs back to back |
+| 3 | When a subskill is hands-on (**H**/**C** in the matrix) it proposes a lab; if the topic exists on several vendors it **always asks you which vendor** (cEOS / Cumulus / multivendor; NX-OS only if you ask for it), except the **mandatory dual-vendor topics** in [`curriculum.md`](curriculum.md) "Vendor policy" (MLAG, telemetry models), where it runs the Arista and Cumulus labs back to back |
 | 4 | Calls **`lab-up`** → preflight (RAM, images, any other lab running → offers to pause it) → deploy → waits healthy → prints an access table |
 | 5 | You configure the devices yourself; the tutor grades with **`lab-check`** against **live device output**, never your description |
 | 6 | Break-fix drills: tutor silently runs **`lab-fault`**, you diagnose; `lab-fault --reveal` afterwards |
