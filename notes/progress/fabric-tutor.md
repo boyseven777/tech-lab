@@ -18,7 +18,7 @@ last_session: 2026-12-19
 | redundancy | MLAG/vPC + LACP | 3 (placed) | 2026-12-14 | diag Q3: correct, no ESI-LAG mention |
 | security | RT/RD · route leaking | 3 (placed) | 2026-12-14 | diag Q4: import/export leaking correct |
 | dci | L2-stretch risks | 2 | 2026-12-19 | L3-only DCI: storm stays in DC1 + trade-off (vMotion, new IP, DNS/MTTR) right unprompted; missed L2-adjacent clusters / shared VIP. Stretched-VLAN controls unknown -> taught (BPDU guard, selective VNIs, BUM rate-limit, ARP/UU suppression, dup-MAC detection, BGW) |
-| dci | BGW / Multi-Site | 0 | 2026-12-19 | intro taught 12-19 (separate fabrics, leaves see only local BGW, BGW = choke point); not yet assessed |
+| dci | BGW / Multi-Site | 2 | 2026-12-19 | flood-list counts right unprompted (39 vs 20); containment via BGW choke point/rate-limit missed. Taught 12-19: BGW functions, NX-OS VIP/PIP, placement, DF, sizing, RT4 discovery. DCI-fail Q (BUM-only as asked): DF move right ("inform 1b" imprecise: it withdraws RT4). Fabric-fail Q: black hole for BUM+unicast right; mechanism = withdraw re-originated EVPN routes, missed VIP/PIP withdrawal from DCI underlay + DF -> 1a. One more clean check -> 3 |
 | qos | lossless RoCEv2 PFC+ECN | 3 (placed) | 2026-12-14 | diag Q6: strong; ECN<PFC threshold, HOL |
 | automation | gNMI streaming | 2 (placed) | 2026-12-14 | diag Q9: frequency only, no push/on-change |
 ## Misconceptions to revisit
@@ -40,6 +40,8 @@ last_session: 2026-12-19
 | 2026-12-18 | overlay | Unicast VXLAN outer dst IP + VNI come from RT3 | corrected same session (RT2 = known unicast, RT3 = BUM), re-test |
 | 2026-12-18 | overlay | Flood list only used when RT2/ARP suppression are off | corrected (all BUM uses it), re-test |
 | 2026-12-18 | dci | Broadcast storm in a stretched VLAN shows up as an RT2 surge (different RTs) | corrected 12-19 (L3 DCI answer), re-test |
+| 2026-12-19 | dci | "BGW represents DC2 as one entity" = storm containment (real reason: single choke point for BUM rate-limit / selective VNIs) | taught, re-test |
+| 2026-12-19 | dci | Isolated BGW only withdraws EVPN routes (key step: withdraw VIP/PIP from DCI underlay, else ECMP to the VIP still lands on it) | taught, re-test |
 
 ## Labs
 | Lab | Saved work | Last task | Notes |
@@ -48,8 +50,9 @@ last_session: 2026-12-19
 - Next session host: **win11-workstation** (lab mode). Paused on macbook-pro 2026-12-19.
 - Overlay (VXLAN, RT2, RT3, ARP suppression) and underlay eBGP ASN schemes are at the 3/5 theory cap: lab-check on win11 to go higher (ask vendor each time).
 - Covered 2026-12-19: L3-only DCI contains a storm, costs vMotion / IP-keeping failover / L2 clusters; stretched-VLAN controls (BPDU guard + storm control at access, selective VNI stretch, DCI BUM rate-limit, ARP + unknown-unicast suppression, dup-MAC detection, Multi-Site BGW); BGW intro.
-- Resume at pending question (unanswered): DC1 leaves 1-20 + BGW-1a/1b (one anycast VTEP IP), DC2 leaves 21-40 + BGW-2a/2b, VNI 10100 on every leaf, ingress replication. Leaf 3 flood-list entries without BGW vs with BGW, and how the difference contains a DC1 storm.
-- Then: more BGW / Multi-Site (DF election between BGWs, re-origination, RFC 9014), then the unassessed-diagnostic list.
-- Teaching style: direct feedback (quote the wrong phrase, give the correct fact, no riddles, define every term in a question). Every scenario: table of host -> leaf, VLAN/VNI/subnet, ASNs, routes held, every assumption. Rendered diagrams (show_widget SVG) when they help, never ASCII. Keep expected answers out of anything visible. Offer a pause after ~1 h of dense Q&A.
+- **Owner decision 2026-12-19: finish ALL theory first, labs afterwards** (don't offer labs until theory is done unless owner asks).
+- Covered later 12-19 (win11): BGW functions, NX-OS VIP vs PIP, placement (border leaf / border spine, anycast vs vPC BGW), DF per VNI, sizing (ASIC VXLAN-to-VXLAN, table scale, buffers, optics), RT4 discovery via spine RR, Cisco Multi-Site vs Arista RFC 9014 gateway kept distinct (owner flagged earlier mixing).
+- Next: one clean BGW check (no pending question saved), then Arista RFC 9014 gateway specifics (domains, per-domain RD/RT, re-origination, D-PATH, I-ES redundancy), Inter-AS A/B/C, then the unassessed-diagnostic list.
+- Teaching style: direct feedback (quote the wrong phrase, give the correct fact, no riddles, define every term in a question). Every scenario: table of host -> leaf, VLAN/VNI/subnet, ASNs, routes held, every assumption. Rendered diagrams (show_widget SVG) when they help, never ASCII. Keep expected answers out of anything visible. Offer a pause after ~1 h of dense Q&A. **Grade only what the question asked** (12-19: owner objected to being marked down for unicast on a BUM-scoped question); if a broader answer is wanted, ask for it explicitly. **Keep vendor implementations separate** (Cisco Multi-Site vs Arista RFC 9014 etc.): never merge them into one generic table.
 - Mode: theory-then-lab loops; H items capped at 3/5 without lab-check.
 - Diagnostic unassessed: 3/5-stage, breakout, OOB, Dragonfly, OSPF/IS-IS, BFD, RFC 5549, PIC, DLB, EVPN RT1/RT5/IRB/anycast GW, OISM/PIM, ESI-LAG, DF, VRF-Lite, CoPP, MACsec, Inter-AS, ECN detail, Ansible/Batfish/ZTP.
