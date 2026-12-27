@@ -1,6 +1,6 @@
 ---
 summary: Fabric tutor saved state (skill map, misconceptions, labs)
-last_session: 2026-12-19
+last_session: 2026-12-28
 ---
 # Fabric tutor progress
 ## Skill map
@@ -9,8 +9,8 @@ last_session: 2026-12-19
 | topology | 2-tier Clos · E-W · roles | 3 (placed) | 2026-12-14 | diag Q1: uniform latency right; leaf-leaf reason muddled |
 | topology | oversubscription | 3 (placed) | 2026-12-14 | diag Q7: 1200:600 = 2:1 correct |
 | topology | rail-optimized · non-blocking | 2 (placed) | 2026-12-14 | diag Q7: conflated the two |
-| underlay | routed / no-STP · ECMP | 3 (placed) | 2026-12-14 | diag Q1 |
-| underlay | eBGP ASN schemes | 3 | 2026-12-17 | unprompted x2: shared spine ASN -> spine drops leaf-transit path (good, no valley); shared leaf ASN -> leaf drops, fix allowas-in. Missed as-override + 4-byte private ASNs (taught). Theory cap 3/5 |
+| underlay | routed / no-STP · ECMP | 4 | 2026-12-28 | ceos-clos3 Task 1a (spine1/2, leaf1, leaf3) built from scratch, verified live: BGP+BFD up, 2-way ECMP, 9000 B DF ping. Predicted leaf1 Et1 failure right for all 3 routes before testing; live state matched |
+| underlay | eBGP ASN schemes | 4 | 2026-12-28 | unprompted x2: shared spine ASN -> spine drops leaf-transit path (good, no valley); shared leaf ASN -> leaf drops, fix allowas-in. Missed as-override + 4-byte private ASNs (taught). 12-28 lab: said spine2 drops leaf3's 10.255.0.1 (own ASN in path); confirmed live |
 | overlay | VXLAN basics · flood-and-learn | 3 | 2026-12-17 | unprompted x2: silent host -> unknown-unicast flood to VNI flood list; receive-only collector -> persistent flood. Regression: forgot MAC learning uses src MAC (knew it 12-14). Theory cap 3/5 until lab-check |
 | overlay | EVPN RT3 (IMET) | 3 | 2026-12-15 | didn't know static flood list origin (taught); then correct: per-VNI flood list excludes leaf w/o VNI; unprompted: RT3 triggered by VLAN<>VNI config, not host presence. 4/5 needs lab-check |
 | overlay | EVPN RT2 (MAC/IP) | 3 | 2026-12-18 | cold recall: trigger (GARP -> RT2) + ARP suppression flow right; missed VNI in RT2, said RT2 rides flood list and unicast outer IP/VNI come from RT3 (corrected); re-test RT2 vs RT3 per frame type correct. Theory cap 3/5 |
@@ -26,7 +26,7 @@ last_session: 2026-12-19
 |---|---|---|---|
 | 2026-12-14 | topology | Leaf-leaf link is bad because of loops/STP (in a routed fabric the real issue is something else) | open |
 | 2026-12-14 | topology | Rail-optimized = non-blocking | open |
-| 2026-12-14 | underlay | Unique spine ASNs preferred; self-contradicting on what spine2 does with leaf1->spine1->leaf2 path | corrected 12-17 (own-ASN drop = good), re-test |
+| 2026-12-14 | underlay | Unique spine ASNs preferred; self-contradicting on what spine2 does with leaf1->spine1->leaf2 path | closed 12-28 (spine2 drops the leaf-transit path, applied to a live failure; unique-ASN preference not re-asked) |
 | 2026-12-14 | qos | PFC described as "fabric-wide" (precision: hop-by-hop per priority) | open |
 | 2026-12-14 | automation | gNMI gives microsecond samples / detects microbursts | open |
 | 2026-12-16 | overlay | RT2 "pre-announces" hosts (it's advertised only after local data-plane learning; silent hosts get no RT2) | corrected, re-test |
@@ -46,14 +46,17 @@ last_session: 2026-12-19
 ## Labs
 | Lab | Saved work | Last task | Notes |
 |---|---|---|---|
+| `ceos-clos3` | yes (12-28) | Task 1a done | Only spine1, spine2, leaf1, leaf3 have the underlay; leaf2, leaf4, border1/2 still to do. Router IDs fixed to Loopback0 on the leaves. leaf1/leaf3 host ports are `no switchport` (must become switchports for VLAN 10). `01-underlay` check needs all 8 switches + the overlay, so grade slices with `wlab exec` |
 ## Next session
-- Next session host: **win11-workstation** (lab mode). Paused on macbook-pro 2026-12-19.
-- Overlay (VXLAN, RT2, RT3, ARP suppression) and underlay eBGP ASN schemes are at the 3/5 theory cap: lab-check on win11 to go higher (ask vendor each time).
+- **Resume here (12-28):** owner asked for the smallest lab, so labs now run alongside theory. Undecided: **overlay slice** (recommended: EVPN leaf1/leaf3 <-> spines, then L2VNI VLAN 10, h1 <-> h3; h1/h3 use LACP bonds) or finish the underlay on leaf2, leaf4, border1/2. Ask, then `/lab-up ceos-clos3`.
+- **Pending BGW question (not answered):** Arista model, one gateway per site; leaf 3 `10.1.0.3`, GW1 `10.1.0.100`, GW2 `10.2.0.100`, leaf 25 `10.2.0.25`; known unicast Host A -> Host B in VNI 10010: give outer source/destination IP for each VXLAN tunnel.
+- Next session host: **win11-workstation** (lab mode). Paused there 2026-12-28.
+- Overlay (VXLAN, RT2, RT3, ARP suppression) is at the 3/5 theory cap: lab evidence on win11 to go higher (ask vendor each time).
 - Covered 2026-12-19: L3-only DCI contains a storm, costs vMotion / IP-keeping failover / L2 clusters; stretched-VLAN controls (BPDU guard + storm control at access, selective VNI stretch, DCI BUM rate-limit, ARP + unknown-unicast suppression, dup-MAC detection, Multi-Site BGW); BGW intro.
 - 2026-12-20: vendor policy in curriculum.md "Vendor policy": goals = IMC onboarding + NCP-AIN; Arista primary, Cumulus second; mandatory Arista+Cumulus pairs = MLAG, telemetry; **Cisco optional only** (theory comparisons, n9k labs only on request); Junos dropped entirely. SONiC assessed (worth adding: IMC HPC role names Arista EOS + SONiC; community `sonic-vm` preferred) — **probe deferred by owner ("not yet")**; don't download or build until asked.
-- **Owner decision 2026-12-19: finish ALL theory first, labs afterwards** (don't offer labs until theory is done unless owner asks).
+- Owner decision 2026-12-19 was all theory first, labs afterwards; owner started a lab on 2026-12-27, so follow their lead on the mix.
 - Covered later 12-19 (win11): BGW functions, NX-OS VIP vs PIP, placement (border leaf / border spine, anycast vs vPC BGW), DF per VNI, sizing (ASIC VXLAN-to-VXLAN, table scale, buffers, optics), RT4 discovery via spine RR, Cisco Multi-Site vs Arista RFC 9014 gateway kept distinct (owner flagged earlier mixing).
-- Next: one clean BGW check (no pending question saved), then Arista RFC 9014 gateway specifics (domains, per-domain RD/RT, re-origination, D-PATH, I-ES redundancy), Inter-AS A/B/C, then the unassessed-diagnostic list.
+- Theory next: the pending BGW question above, then Arista RFC 9014 gateway specifics (domains, per-domain RD/RT, re-origination, D-PATH, I-ES redundancy), Inter-AS A/B/C, then the unassessed-diagnostic list.
 - Teaching style: direct feedback (quote the wrong phrase, give the correct fact, no riddles, define every term in a question). Every scenario: table of host -> leaf, VLAN/VNI/subnet, ASNs, routes held, every assumption. Rendered diagrams (show_widget SVG) when they help, never ASCII. Keep expected answers out of anything visible. Offer a pause after ~1 h of dense Q&A. **Grade only what the question asked** (12-19: owner objected to being marked down for unicast on a BUM-scoped question); if a broader answer is wanted, ask for it explicitly. **Keep vendor implementations separate** (Cisco Multi-Site vs Arista RFC 9014 etc.): never merge them into one generic table.
 - Mode: theory-then-lab loops; H items capped at 3/5 without lab-check.
 - Diagnostic unassessed: 3/5-stage, breakout, OOB, Dragonfly, OSPF/IS-IS, BFD, RFC 5549, PIC, DLB, EVPN RT1/RT5/IRB/anycast GW, OISM/PIM, ESI-LAG, DF, VRF-Lite, CoPP, MACsec, Inter-AS, ECN detail, Ansible/Batfish/ZTP.
