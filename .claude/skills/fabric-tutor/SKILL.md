@@ -52,6 +52,18 @@ From here on, follow the socratic-tutor skill's rules (one question at a time, s
 | `attach telemetry|automation|ztp` | `network/bin/wlab attach <addon>` |
 | `save state` | socratic-tutor's save block **and** write it to the progress file (§6), commit + push |
 
+### Progress display (owner decision 2026-12-28: always this layout)
+Every progress display (`show progress`, level changes, session start, pause) is **one fenced code block** in this layout: all placed subskills, aligned columns, 10-block bars, notes in the right margin. Never a markdown table, never numbers only.
+```text
+Topic: leaf-spine fabrics                      overall: ██████░░░░ 57%
+---------------------------------------------------------------------
+underlay   routed · ECMP             [████████░░]  4/5  * up from 3
+overlay    EVPN RT3 (IMET)           [██████░░░░]  3/5  * theory cap
+dci        BGW / Multi-Site          [████░░░░░░]  2/5  <- current focus
+---------------------------------------------------------------------
+* theory cap = 3/5 is the maximum without a lab check
+```
+
 ## 5. Session end
 Always before the session ends (pause, goodbye, context running out): if a lab is running ask whether to pause it (`lab-pause`); update the progress file; commit + push (`git pull --rebase` first; commit message `Fabric tutor progress: <domains touched>`; repo-local author; add your Co-Authored-By trailer).
 
