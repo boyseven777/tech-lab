@@ -1,6 +1,6 @@
 ---
 summary: Fabric tutor saved state (skill map, misconceptions, labs)
-last_session: 2026-12-28
+last_session: 2026-12-29
 ---
 # Fabric tutor progress
 ## Skill map
@@ -46,11 +46,12 @@ last_session: 2026-12-28
 ## Labs
 | Lab | Saved work | Last task | Notes |
 |---|---|---|---|
-| `ceos-clos3` | yes (12-28) | Task 1a done | Only spine1, spine2, leaf1, leaf3 have the underlay; leaf2, leaf4, border1/2 still to do. Router IDs fixed to Loopback0 on the leaves. leaf1/leaf3 host ports are `no switchport` (must become switchports for VLAN 10). `01-underlay` check needs all 8 switches + the overlay, so grade slices with `wlab exec` |
+| `ceos-clos3` | yes (12-29) | Task 2a: Step A done, Step B in progress | Only spine1, spine2, leaf1, leaf3 are in use; leaf2, leaf4, border1/2 still blank. Step A (EVPN sessions, verified live 12-29): 2 established per spine, next-hop-unchanged on spines (also on leaves, harmless). The packaged checks need all 8 switches, so grade slices with `wlab exec` |
 ## Next session
-- **Resume here (12-28):** owner asked for the smallest lab, so labs now run alongside theory. Undecided: **overlay slice** (recommended: EVPN leaf1/leaf3 <-> spines, then L2VNI VLAN 10, h1 <-> h3; h1/h3 use LACP bonds) or finish the underlay on leaf2, leaf4, border1/2. Ask, then `/lab-up ceos-clos3`.
+- **Resume here (12-29):** `/lab-up ceos-clos3` (resume), then finish **Task 2a Step B** (stretch VLAN 10 leaf1 <-> leaf3). Task values: Et5 in an LACP port-channel, access VLAN 10; VXLAN source Loopback1; VLAN 10 = VNI 10010; RD `<Lo0>:10010`; RT `10010:10010` both ways; advertise learned MACs. Saved state: leaf1 has VLAN 10 on Et5 + Vxlan1 with the VNI mapping; leaf3 has VLAN 10 on Et5 only. Left: LACP on both, Vxlan1 on leaf3, the EVPN VLAN 10 instance on both. Done when: other VTEP in each flood list, h1 pings h3, h3 MAC behind `10.255.2.3` on leaf1.
+- **Pending overlay question (not answered):** if the spines rewrote the next hop, h3's RT2 would reach leaf1 with next hop `10.255.0.1` (spine1 Lo0); what does leaf1 do with an h1 -> h3 frame, and what happens to it? No level changes for the overlay until Step B passes and this is answered.
 - **Pending BGW question (not answered):** Arista model, one gateway per site; leaf 3 `10.1.0.3`, GW1 `10.1.0.100`, GW2 `10.2.0.100`, leaf 25 `10.2.0.25`; known unicast Host A -> Host B in VNI 10010: give outer source/destination IP for each VXLAN tunnel.
-- Next session host: **win11-workstation** (lab mode). Paused there 2026-12-28.
+- Next session host: **win11-workstation** (lab mode). State saved there 2026-12-29.
 - Overlay (VXLAN, RT2, RT3, ARP suppression) is at the 3/5 theory cap: lab evidence on win11 to go higher (ask vendor each time).
 - Covered 2026-12-19: L3-only DCI contains a storm, costs vMotion / IP-keeping failover / L2 clusters; stretched-VLAN controls (BPDU guard + storm control at access, selective VNI stretch, DCI BUM rate-limit, ARP + unknown-unicast suppression, dup-MAC detection, Multi-Site BGW); BGW intro.
 - 2026-12-20: vendor policy in curriculum.md "Vendor policy": goals = IMC onboarding + NCP-AIN; Arista primary, Cumulus second; mandatory Arista+Cumulus pairs = MLAG, telemetry; **Cisco optional only** (theory comparisons, n9k labs only on request); Junos dropped entirely. SONiC assessed (worth adding: IMC HPC role names Arista EOS + SONiC; community `sonic-vm` preferred) — **probe deferred by owner ("not yet")**; don't download or build until asked.
